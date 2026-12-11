@@ -71,7 +71,7 @@ dsh plugin --profile <profile> add dsh-glassbox
 本地 tarball：
 
 ```bash
-dsh plugin --profile <profile> add ./dsh-glassbox-0.1.2.tgz
+dsh plugin --profile <profile> add ./dsh-glassbox-0.1.3.tgz
 ```
 
 安装后完全重启 DSH（桌面端需从托盘退出）以加载客户端 bundle。设置入口在「账号菜单 → 设置 → 玻璃盒」。

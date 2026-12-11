@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { createElement } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { apply } from '../../src/client/index.ts'
@@ -137,12 +137,12 @@ it('never persists or logs the raw matched value', () => {
   })
 
   // Expand to expose the per-item rows: only the masked preview may render.
-  fireEvent.click(utils.getByText('dock.view'))
-  expect(utils.container.textContent).toContain(MASKED)
-  expect(utils.container.textContent).not.toContain(SENTINEL)
+  fireEvent.click(screen.getByText('dock.view'))
+  expect(document.body.textContent).toContain(MASKED)
+  expect(document.body.textContent).not.toContain(SENTINEL)
 
   // Click "redact all" in the summary row.
-  fireEvent.click(utils.getByText('dock.applyOne'))
+  fireEvent.click(screen.getByText('dock.applyOne'))
 
   // --- 1) The draft handed back to the composer is masked, never raw. ---
   expect(setDraft).toHaveBeenCalledTimes(1)
@@ -190,5 +190,5 @@ it('never persists or logs the raw matched value', () => {
   // (The masked preview was already asserted above, while the item row was
   // shown; after the single group is redacted its row is gone, but the raw
   // value must never appear at any point.)
-  expect(utils.container.textContent).not.toContain(SENTINEL)
+  expect(document.body.textContent).not.toContain(SENTINEL)
 })

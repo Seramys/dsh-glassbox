@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { createElement, type ComponentType } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { apply } from '../../src/client/index.ts'
@@ -67,11 +67,11 @@ it('clears records through the real facade and reports its count', () => {
   act(() => {
     vi.advanceTimersByTime(250)
   })
-  fireEvent.click(dock.getByText('dock.applyOne'))
+  fireEvent.click(screen.getByText('dock.applyOne'))
   expect(setDraft).toHaveBeenCalledTimes(1)
 
   const section = render(createElement(Section, {}))
-  fireEvent.click(section.getByLabelText('settings.clearRecords'))
-  fireEvent.click(section.getByLabelText('settings.clearConfirm'))
-  expect(section.getByText('settings.cleared (1)')).toBeTruthy()
+  fireEvent.click(screen.getByLabelText('settings.clearRecords'))
+  fireEvent.click(screen.getByLabelText('settings.clearConfirm'))
+  expect(screen.getByText('settings.cleared (1)')).toBeTruthy()
 })

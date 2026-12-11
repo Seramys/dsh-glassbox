@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { createElement, type ComponentType } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { apply } from '../../src/client/index.ts'
@@ -76,12 +76,12 @@ it('copies through the host clipboard when the draft has file references', async
     vi.advanceTimersByTime(250)
   })
 
-  fireEvent.click(utils.getByText('dock.copy'))
+  fireEvent.click(screen.getByText('dock.copy'))
   await act(async () => {
     await Promise.resolve()
   })
 
   expect(setDraft).not.toHaveBeenCalled()
   expect(writeText).toHaveBeenCalledWith('电话 【手机号】')
-  expect(utils.container.textContent).toContain('dock.copied')
+  expect(document.body.textContent).toContain('dock.copied')
 })

@@ -93,8 +93,15 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          set -euo pipefail
-          npm publish --provenance --access public
+          set -uo pipefail
+          # npm's Sigstore transparency log occasionally answers 500
+          # (TLOG_CREATE_ENTRY_ERROR); fall back to a plain publish so a
+          # registry outage does not block the release.
+          if npm publish --provenance --access public; then
+            exit 0
+          fi
+          echo "::warning::provenance publish failed; retrying without provenance"
+          npm publish --access public
 
       - name: Create GitHub Release from tag notes
         if: startsWith(github.ref, 'refs/tags/v')

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { scanDraft } from '../detector/engine.ts'
 import { groupHits } from '../detector/group.ts'
 import { maskValue } from '../detector/mask.ts'
@@ -37,6 +38,12 @@ export interface RedactBarProps extends SessionSlotProps {
 /** Drafts longer than this are never auto-scanned (design §7.4). */
 export const MAX_AUTO_SCAN_CHARS = 512 * 1024
 
+/** Vertical gap between the bar's bottom edge and the composer card's top edge. */
+const BAR_GAP = 10
+
+/** dsh-cost's whale rises ~30px above the card; clear it when its seat exists. */
+const BAR_GAP_WITH_WHALE = 42
+
 /**
  * The clipboard an action writes to: the injected sink wins; otherwise the
  * host page's `navigator.clipboard` (guarded — insecure contexts and jsdom may
@@ -74,6 +81,7 @@ interface ComposerAnchor {
   readonly left: number
   readonly width: number
   readonly bottom: number
+  readonly gap: number
 }
 
 /**
@@ -247,13 +255,26 @@ export function RedactBar(props: RedactBarProps): JSX.Element | null {
         return
       }
       const rect = card.getBoundingClientRect()
-      // The bar's bottom edge sits one pixel inside the card so no subpixel
-      // seam can show between the two surfaces.
-      const next = { left: rect.left, width: rect.width, bottom: window.innerHeight - rect.top + 1 }
-      setAnchor((prev) => (prev !== null && prev.left === next.left && prev.width === next.width && prev.bottom === next.bottom ? prev : next))
-      // dsh-cost's whale rides the same dock row and overlaps the card's
-      // top-right corner; reserve room for it when its seat is mounted.
-      setHasWhale(document.querySelector('.dshCostWhaleSeat') !== null)
+      // Viewport coordinates; the bar is portalled to <body> so no transformed
+      // ancestor can turn `position: fixed` into a local coordinate space.
+      const left = Math.max(0, rect.left)
+      const width = Math.max(240, Math.min(rect.width, window.innerWidth - left))
+      // dsh-cost's whale rides the same dock row and rises above the card's
+      // top-right corner; lift the card clear of it when its seat is mounted.
+      const whale = document.querySelector('.dshCostWhaleSeat') !== null
+      setHasWhale(whale)
+      // Leave a breathing gap above the card instead of welding the two boxes.
+      const next = {
+        left,
+        width,
+        bottom: window.innerHeight - rect.top + (whale ? BAR_GAP_WITH_WHALE : BAR_GAP),
+        gap: whale ? BAR_GAP_WITH_WHALE : BAR_GAP,
+      }
+      setAnchor((prev) =>
+        prev !== null && prev.left === next.left && prev.width === next.width && prev.bottom === next.bottom
+          ? prev
+          : next,
+      )
     }
     const schedule = (): void => {
       if (frame !== 0) return
@@ -455,9 +476,14 @@ export function RedactBar(props: RedactBarProps): JSX.Element | null {
   // Results from a previous draft must never be advertised as current: an
   // oversized draft that has not been scanned for THIS content shows only the
   // manual-scan row, even if stale groups are still in state.
+  const host = typeof document === 'undefined' ? null : document.body
+  // The seat is an out-of-flow marker only; the card itself is portalled to
+  // <body> so `position: fixed` always means the viewport.
+  const seat = <div className="dshgb-seat" aria-hidden="true" />
+
   if (oversized && scannedFor !== draft && applied === null) {
-    return (
-      <div className="dshgb-seat dshgb-scope">
+    const manual = (
+      <div className="dshgb-scope">
         <div className="dshgb-bar" role="status" aria-live="polite" style={barStyle} data-whale={hasWhale ? 'true' : undefined}>
           <div className="dshgb-row">
             <span className="dshgb-shield" aria-hidden="true"><ShieldIcon /></span>
@@ -482,6 +508,12 @@ export function RedactBar(props: RedactBarProps): JSX.Element | null {
         </div>
       </div>
     )
+    return (
+      <>
+        {seat}
+        {host === null ? manual : createPortal(manual, host)}
+      </>
+    )
   }
   if (groups.length === 0 && applied === null && notice === null) return null
 
@@ -495,9 +527,16 @@ export function RedactBar(props: RedactBarProps): JSX.Element | null {
   const displayGroups = applied === null ? groups : applied.remaining
   const appliedNow = applied !== null
 
-  return (
-    <div className="dshgb-seat dshgb-scope">
-      <div className="dshgb-bar" role="status" aria-live="polite" style={barStyle} data-whale={hasWhale ? 'true' : undefined}>
+  const card = (
+    <div className="dshgb-scope">
+      <div
+        className="dshgb-bar"
+        role="status"
+        aria-live="polite"
+        style={barStyle}
+        data-whale={hasWhale ? 'true' : undefined}
+        data-expanded={expanded ? 'true' : undefined}
+      >
         <div className="dshgb-row">
           <span className="dshgb-shield" aria-hidden="true">
             {appliedNow ? <CheckIcon /> : <ShieldIcon />}
@@ -586,5 +625,12 @@ export function RedactBar(props: RedactBarProps): JSX.Element | null {
         )}
       </div>
     </div>
+  )
+
+  return (
+    <>
+      {seat}
+      {host === null ? card : createPortal(card, host)}
+    </>
   )
 }

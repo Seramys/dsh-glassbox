@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.3 — 2026-12-11
+
+- The detection card is a fully rounded, floating card with a 10px gap above the
+  composer, a hairline divider before the detail list, softer elevation and a
+  reduced-motion-aware entrance.
+- The card is rendered through a portal on `<body>`, so no transformed ancestor
+  can break its fixed positioning.
+
+
 ## 0.1.2 — 2026-12-11
 
 - The detection bar is now anchored to the live composer card: exact width match,
