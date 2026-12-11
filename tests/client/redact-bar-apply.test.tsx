@@ -64,7 +64,7 @@ function setup(options: SetupOptions) {
 
 it('replaces checked groups, records once, and undoes', () => {
   const { getByText, getByLabelText, setDraft, records } = setup({
-    draft: '电话 13800138000 和 key sk-abcdefghijklmnopqrstuvwx',
+    draft: '电话 13800138000 和 key sk-aB3dE5fG7hJ9kL2mN4pQ6rS8',
   })
   fireEvent.click(screen.getByText('dock.view'))
   const keyBox = screen.getByLabelText('category.apikey sk-a…') as HTMLInputElement
@@ -73,7 +73,7 @@ it('replaces checked groups, records once, and undoes', () => {
 
   fireEvent.click(screen.getByText('dock.apply'))
   expect(setDraft).toHaveBeenCalledTimes(1)
-  expect(setDraft).toHaveBeenCalledWith('电话 【手机号】 和 key sk-abcdefghijklmnopqrstuvwx')
+  expect(setDraft).toHaveBeenCalledWith('电话 【手机号】 和 key sk-aB3dE5fG7hJ9kL2mN4pQ6rS8')
 
   const list = records.list(hashSessionId('s1'))
   expect(list).toHaveLength(1)
@@ -92,13 +92,13 @@ it('replaces checked groups, records once, and undoes', () => {
 
   fireEvent.click(screen.getByText('dock.undo'))
   expect(setDraft).toHaveBeenCalledTimes(2)
-  expect(setDraft).toHaveBeenLastCalledWith('电话 13800138000 和 key sk-abcdefghijklmnopqrstuvwx')
+  expect(setDraft).toHaveBeenLastCalledWith('电话 13800138000 和 key sk-aB3dE5fG7hJ9kL2mN4pQ6rS8')
   expect(records.list(hashSessionId('s1'))[0]!.undone).toBe(true)
 })
 
 it('keeps remaining hits visible and disables undo after the draft changes', () => {
   const { container, getByText, getByLabelText, queryByText, state, sync } = setup({
-    draft: '电话 13800138000 和 key sk-abcdefghijklmnopqrstuvwx',
+    draft: '电话 13800138000 和 key sk-aB3dE5fG7hJ9kL2mN4pQ6rS8',
   })
   fireEvent.click(screen.getByText('dock.view'))
   fireEvent.click(screen.getByLabelText('category.apikey sk-a…'))
@@ -108,10 +108,10 @@ it('keeps remaining hits visible and disables undo after the draft changes', () 
   expect(document.body.textContent).toContain('dock.remaining')
   // The unselected group stays visible as a masked row, never as a raw value.
   expect(screen.getByText('sk-a…')).toBeTruthy()
-  expect(document.body.textContent).not.toContain('sk-abcdefghijklmnopqrstuvwx')
+  expect(document.body.textContent).not.toContain('sk-aB3dE5fG7hJ9kL2mN4pQ6rS8')
 
   // A later edit clears the applied summary and hands detection back (design §6.1.4).
-  state.draft = '电话 【手机号】 和 key sk-abcdefghijklmnopqrstuvwx 继续'
+  state.draft = '电话 【手机号】 和 key sk-aB3dE5fG7hJ9kL2mN4pQ6rS8 继续'
   state.draftRev = 3
   sync()
 

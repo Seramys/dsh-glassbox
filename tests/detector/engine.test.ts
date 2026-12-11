@@ -8,7 +8,7 @@ const opts = { categories: ALL, highEntropy: 'hint' as const }
 it('flags each category', () => {
   const text = [
     '电话 13800138000', '身份证 11010519491231002X', '卡 4111111111111111',
-    'key sk-abcdefghijklmnopqrstuvwx', 'ghp_' + 'a'.repeat(36),
+    'key sk-aB3dE5fG7hJ9kL2mN4pQ6rS8', 'ghp_' + 'aB3dE5fG7hJ9kL2mN4pQ6rS8tU0vW1xY2zA4cB6dE8fG'.slice(0, 36),
     '-----BEGIN RSA PRIVATE KEY-----\nMIIE\n-----END RSA PRIVATE KEY-----',
     'postgres://user:pass@db.local/app', 'api_key = "abcd1234efgh5678"',
   ].join('\n')
@@ -22,7 +22,7 @@ it('does not flag common false positives', () => {
 it('groups same value and prefers the most specific rule for overlaps', () => {
   const hits = scanDraft('13800138000 / 13800138000', opts)
   expect(hits).toHaveLength(2)
-  const gh = 'ghp_' + 'a'.repeat(36)
+  const gh = 'ghp_' + 'aB3dE5fG7hJ9kL2mN4pQ6rS8tU0vW1xY2zA4cB6dE8fG'.slice(0, 36)
   expect(scanDraft(gh, opts)).toHaveLength(1)
   expect(scanDraft(gh, opts)[0]!.ruleId).toBe('key.github')
 })

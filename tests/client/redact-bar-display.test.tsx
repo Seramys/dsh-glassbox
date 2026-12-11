@@ -30,7 +30,7 @@ it('renders nothing without hits and a summary with hits after debounce', () => 
 it('expands to item rows with masked preview and checkboxes', () => {
   vi.useFakeTimers()
   const state = {
-    draft: '电话 13800138000 key sk-abcdefghijklmnopqrstuvwx',
+    draft: '电话 13800138000 key sk-aB3dE5fG7hJ9kL2mN4pQ6rS8',
     draftRev: 1,
     occurrences: [],
     phase: 'plain',
@@ -65,7 +65,7 @@ it('expands to item rows with masked preview and checkboxes', () => {
   expect(screen.getByText('138****8000')).toBeTruthy()
   expect(screen.getByText('sk-a…')).toBeTruthy()
   expect(document.body.textContent).not.toContain('13800138000')
-  expect(document.body.textContent).not.toContain('sk-abcdefghijklmnopqrstuvwx')
+  expect(document.body.textContent).not.toContain('sk-aB3dE5fG7hJ9kL2mN4pQ6rS8')
 
   // the toggle survives a rerender and a settings-driven remount of the rows
   fireEvent.click(apikeyBox)
@@ -145,7 +145,7 @@ it('replaces scanned small-draft results with the manual-scan row for a pasted >
   expect(document.body.textContent).toContain('category.phone ×1')
 
   // paste a huge draft that contains a different sensitive value
-  state.draft = 'y'.repeat(512 * 1024 + 1) + ' key sk-abcdefghijklmnopqrstuvwx'
+  state.draft = 'y'.repeat(512 * 1024 + 1) + ' key sk-aB3dE5fG7hJ9kL2mN4pQ6rS8'
   state.draftRev = 2
   rerender(<RedactBar {...props} />)
   act(() => vi.advanceTimersByTime(250))

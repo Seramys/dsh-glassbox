@@ -123,6 +123,58 @@ export function isPlaceholderSecret(value: string): boolean {
   return /(?:^|[-_])your(?:[-_]|$)|(?:^|[-_])placeholder(?:[-_]|$)|(?:^|[-_])example(?:[-_]|$)/i.test(value)
 }
 
+/** Shannon entropy in bits per character. */
+export function shannonEntropy(value: string): number {
+  if (value.length === 0) return 0
+  const counts = new Map<string, number>()
+  for (const ch of value) counts.set(ch, (counts.get(ch) ?? 0) + 1)
+  let bits = 0
+  for (const count of counts.values()) {
+    const p = count / value.length
+    bits -= p * Math.log2(p)
+  }
+  return bits
+}
+
+/**
+ * A credential body has to look like one: gitleaks gates its key patterns on
+ * entropy for exactly this reason. `sk-aaaaaaaa…` and `ghp_0000…` match the
+ * shape but carry no information, so they are padding in a test fixture or a
+ * redacted log line, not a secret. 2.5 bits/char is well below a real random
+ * key (~4–5) and well above a repeated or sequential run (~0–1).
+ */
+export function looksLikeCredentialBody(value: string): boolean {
+  const body = value.replace(/^(?:sk|pk|rk|gh[pousr]|github_pat|xox[abprs]|AIza|AKIA|LTAI|AKID|npm|dop_v1|glpat)[-_]?/i, '')
+  if (body.length < 8) return true
+  // One repeated character (`aaaa…`) or a short cycle (`abcabc…`).
+  if (/^(.)\1+$/.test(body)) return false
+  if (/^(.{1,4})\1+$/.test(body)) return false
+  // A monotonically stepping sequence (`0123456…`, `abcdef…`) has entropy but
+  // no information; a real key is not an arithmetic progression.
+  if (isSteppingSequence(body)) return false
+  return shannonEntropy(body) >= 2.5
+}
+
+/**
+ * Whether the body is a simple progression: one that steps by a constant
+ * delta, or one that cycles through a short run (`0123456789012…`). A real
+ * key is not a counter and not a repeated cycle.
+ */
+function isSteppingSequence(body: string): boolean {
+  if (body.length < 6) return false
+  // Constant delta (including wrap-around at the digit boundary).
+  const deltas = new Set<number>()
+  for (let i = 1; i < body.length; i += 1) {
+    deltas.add(((body.charCodeAt(i) - body.charCodeAt(i - 1)) % 256 + 256) % 256)
+  }
+  if (deltas.size <= 2) return true
+  // Short cycle: the first half repeated.
+  for (let period = 1; period <= Math.min(8, body.length / 2); period += 1) {
+    if (body.slice(0, period).repeat(Math.ceil(body.length / period)).slice(0, body.length) === body) return true
+  }
+  return false
+}
+
 /** Hex digests are hashes, never credentials. */
 export function isHexDigest(value: string): boolean {
   return /^[0-9a-f]{32}$|^[0-9a-f]{40}$|^[0-9a-f]{56}$|^[0-9a-f]{64}$/i.test(value)

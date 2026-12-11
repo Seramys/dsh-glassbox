@@ -168,12 +168,12 @@ it('finds vendor keys through the ported gitleaks rules', () => {
   const anthropic = 'sk-ant-api03-' + 'a'.repeat(93) + 'AA'
   expect(ids(`anthropic ${anthropic}`)).toContain('gl.anthropic-api-key')
 
-  const openai = 'sk-' + 'a1B2c3D4'.repeat(4)
+  const openai = 'sk-aB3dE5fG7hJ9kL2mN4pQ6rS8'
   expect(ids(`openai ${openai}`)).toContain('key.openai')
 
   // GitHub tokens are claimed by the hand-written rule first; it reports the
   // same span with a more readable id than gitleaks' generic one.
-  const github = 'ghp_' + 'a'.repeat(36)
+  const github = 'ghp_' + 'aB3dE5fG7hJ9kL2mN4pQ6rS8tU0vW1xY2zA4cB6dE8fG'.slice(0, 36)
   expect(ids(`github ${github}`)).toContain('key.github')
 })
 
@@ -373,7 +373,7 @@ it('finds Azure, DigitalOcean and npm tokens', () => {
   const azure = 'AccountKey=' + 'A'.repeat(60) + '=='
   expect(values(azure, 'key.azure-storage')).toHaveLength(1)
   expect(values('dop_v1_' + 'a'.repeat(64), 'key.digitalocean')).toHaveLength(1)
-  expect(values('npm_' + 'a'.repeat(36), 'key.npm')).toHaveLength(1)
+  expect(values('npm_' + 'aB3dE5fG7hJ9kL2mN4pQ6rS8tU0vW1xY2zA4cB6dE8fG'.slice(0, 36), 'key.npm')).toHaveLength(1)
 })
 
 // ---------------------------------------------------------------------------
@@ -399,4 +399,28 @@ it('has no rule whose validate always rejects its own pattern', () => {
     expect(rule, id).toBeDefined()
     expect(scanDraft(text, opts).some((hit) => hit.ruleId === id), `${id} is dead`).toBe(true)
   }
+})
+
+// ---------------------------------------------------------------------------
+// 熵门：形状像密钥但内容无信息
+// ---------------------------------------------------------------------------
+
+it('rejects repeated or sequential key bodies', () => {
+  expect(values('sk-' + 'a'.repeat(30), 'key.openai')).toEqual([])
+  expect(values('ghp_' + '0'.repeat(36), 'key.github')).toEqual([])
+  expect(values('sk-0123456789012345678901234567890', 'key.openai')).toEqual([])
+})
+
+it('still accepts a key body with real variety', () => {
+  const body = 'aB3dE5fG7hJ9kL2mN4pQ6rS8tU0vW1xY2zA4cB6dE8fG'
+  expect(values(`sk-${body}`, 'key.openai')).toEqual([`sk-${body}`])
+})
+
+it('does not attribute a plain password field to a vendor file rule', () => {
+  // gitleaks scopes hashicorp-tf-password to *.tf; a draft has no filename,
+  // so that rule is not ported at all and the generic rule reports instead.
+  const text = 'data:\n  password: "cGFzc3dvcmQ="'
+  const hits = scanDraft(text, opts)
+  expect(hits.every((hit) => !hit.ruleId.startsWith('gl.hashicorp'))).toBe(true)
+  expect(hits.some((hit) => hit.ruleId === 'assign')).toBe(true)
 })

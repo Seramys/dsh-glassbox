@@ -7,7 +7,7 @@
  * 胜出，两者不会重复计数。
  */
 import type { Rule } from '../types.ts'
-import { isPlaceholderSecret } from './data.ts'
+import { isPlaceholderSecret, looksLikeCredentialBody } from './data.ts'
 
 export const CREDENTIAL_RULES: Rule[] = [
   // ---------------------------------------------------------------------
@@ -22,7 +22,9 @@ export const CREDENTIAL_RULES: Rule[] = [
     pattern: /(?<![0-9A-Za-z])sk-[A-Za-z0-9_-]{20,}/g,
     // 厂商专属的 `sk-` 家族（Anthropic / OpenRouter / 项目密钥）由各自的
     // 规则报出，这条只兜住通用的 `sk-`。
-    exclude: (value) => /^sk-(?:x{4,}|test|your|example|ant-|or-|proj-|svcacct-|admin-)/i.test(value),
+    exclude: (value) =>
+      /^sk-(?:x{4,}|test|your|example|ant-|or-|proj-|svcacct-|admin-)/i.test(value) ||
+      !looksLikeCredentialBody(value),
   },
   {
     id: 'key.github',
@@ -31,6 +33,7 @@ export const CREDENTIAL_RULES: Rule[] = [
     confidence: 'high',
     defaultChecked: true,
     pattern: /(?<![0-9A-Za-z])(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})/g,
+    exclude: (value) => !looksLikeCredentialBody(value),
   },
   {
     id: 'key.aws',

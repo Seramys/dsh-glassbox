@@ -197,6 +197,16 @@ for (const rule of rules) {
       }
     }
   }
+  // gitleaks scopes a handful of rules to a file type (`path = '\.tf$'`).
+  // A composer draft has no filename, so such a rule can never be sure it is
+  // in the right context; dropping it is the honest choice — a Terraform
+  // password field pasted into chat is still caught by the generic `assign`
+  // rule, with a name that does not claim to know the file.
+  if (rule.path !== undefined) {
+    skipped.push(`${rule.id}: path-scoped (${rule.path})`)
+    continue
+  }
+
   emitted.push({
     id: `gl.${rule.id}`,
     description: rule.description ?? rule.id,

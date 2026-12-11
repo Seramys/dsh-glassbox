@@ -2,7 +2,7 @@
  * GENERATED FILE — do not edit.
  *
  * Source: gitleaks default configuration (MIT License,
- * https://github.com/gitleaks/gitleaks), 221 rules.
+ * https://github.com/gitleaks/gitleaks), 217 rules.
  * Regenerate with: node scripts/build-gitleaks-rules.mjs <gitleaks.toml>
  *
  * Patterns were transformed for V8 (see the generator for the exact rules).
@@ -660,14 +660,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
     allow: [],
   },
   {
-    id: "gl.freemius-secret-key",
-    description: "Detected a Freemius secret key, potentially exposing sensitive information.",
-    pattern: "[\"']secret_key[\"']\\s*=>\\s*[\"'](sk_[\\S]{29})[\"']",
-    flags: "i",
-    keywords: ["secret_key"],
-    allow: [],
-  },
-  {
     id: "gl.freshbooks-access-token",
     description: "Discovered a Freshbooks Access Token, posing a risk to accounting software access and sensitive financial data exposure.",
     pattern: "[\\w.-]{0,50}?(?:freshbooks)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{64})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
@@ -934,15 +926,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
     allow: [],
   },
   {
-    id: "gl.hashicorp-tf-password",
-    description: "Identified a HashiCorp Terraform password field, risking unauthorized infrastructure configuration and security breaches.",
-    pattern: "[\\w.-]{0,50}?(?:administrator_login_password|password)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}(\"[a-z0-9=_\\-]{8,20}\")(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
-    flags: "i",
-    entropy: 2,
-    keywords: ["administrator_login_password","password"],
-    allow: [],
-  },
-  {
     id: "gl.heroku-api-key",
     description: "Detected a Heroku API Key, potentially compromising cloud application deployments and operational security.",
     pattern: "[\\w.-]{0,50}?(?:heroku)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
@@ -1052,14 +1035,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
     flags: "i",
     keywords: ["kraken"],
     allow: [],
-  },
-  {
-    id: "gl.kubernetes-secret-yaml",
-    description: "Possible Kubernetes Secret detected, posing a risk of leaking credentials/tokens from your deployments",
-    pattern: "(?:\\bkind:[ \\t]*[\"']?\\bsecret\\b[\"']?(?:.){0,200}?\\bdata:(?:.){0,100}?\\s+([\\w.-]+:(?:[ \\t]*(?:\\||>[-+]?)\\s+)?[ \\t]*(?:[\"']?[a-z0-9+/]{10,}={0,3}[\"']?|\\{\\{[ \\t\\w\"|$:=,.-]+}}|\"\"|''))|\\bdata:(?:.){0,100}?\\s+([\\w.-]+:(?:[ \\t]*(?:\\||>[-+]?)\\s+)?[ \\t]*(?:[\"']?[a-z0-9+/]{10,}={0,3}[\"']?|\\{\\{[ \\t\\w\"|$:=,.-]+}}|\"\"|''))(?:.){0,200}?\\bkind:[ \\t]*[\"']?\\bsecret\\b[\"']?)",
-    flags: "is",
-    keywords: ["secret"],
-    allow: ["[\\w.-]+:(?:[ \\t]*(?:\\||>[-+]?)\\s+)?[ \\t]*(?:\\{\\{[ \\t\\w\"|$:=,.-]+}}|\"\"|'')","(?s:(kind:(?:.)+\\n---\\n(?:.)+\\bdata:|data:(?:.)+\\n---\\n(?:.)+\\bkind:))"],
   },
   {
     id: "gl.kucoin-access-token",
@@ -1291,15 +1266,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
     entropy: 2,
     keywords: ["npm_"],
     allow: [],
-  },
-  {
-    id: "gl.nuget-config-password",
-    description: "Identified a password within a Nuget config file, potentially compromising package management access.",
-    pattern: "<add key=\\\"(?:(?:ClearText)?Password)\\\"\\s*value=\\\"(.{8,})\\\"\\s*/>",
-    flags: "i",
-    entropy: 1,
-    keywords: ["<add key="],
-    allow: ["33f!!lloppa","hal\\+9ooo_da!sY","^\\%\\S.*\\%$"],
   },
   {
     id: "gl.nytimes-access-token",
