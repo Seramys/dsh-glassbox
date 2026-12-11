@@ -38,11 +38,11 @@ glassbox 把同一件事往前挪了一步——挪到输入框：
 
 ## 看效果
 
-输入框里出现敏感信息后，卡片会浮在输入框上沿（零高度 seat，不影响布局，也不挡 dsh-cost 的鲸鱼与边缘光）：
+输入框里出现敏感信息后，卡片会浮在输入框上沿（不影响布局，也不挡 dsh-cost 的鲸鱼与边缘光）。发送键左侧的小盾牌同时显示还有几项没处理：
 
-![检测提示](assets/readme/detect.png)
+![检测提示与角标](assets/readme/detect.png)
 
-点「查看」展开逐项：
+点「查看」展开逐项。每一行都说明**为什么命中**——悬停规则名显示原因（`phone.cn · 固定格式`、`id.cn18 · 校验位通过`）；行尾的「忽略」把这一项在本会话里永久收起（误报记忆）：
 
 ![展开逐项](assets/readme/expanded.png)
 
@@ -50,7 +50,7 @@ glassbox 把同一件事往前挪了一步——挪到输入框：
 
 ![已脱敏](assets/readme/applied.png)
 
-草稿变为 `我的电话 【手机号】，key 【API Key】`。之后继续编辑草稿，摘要自动清空，检测重新接管。
+草稿变为 `我的电话 【手机号】，key 【API Key】`，角标随之消失。之后继续编辑草稿，摘要自动清空，检测重新接管。
 
 卡片与输入框严格同宽、贴在输入框上沿；侧边栏或右侧面板开关、窗口缩放、切换会话时，它跟着输入框实时移动：
 
@@ -71,7 +71,7 @@ dsh plugin --profile <profile> add dsh-glassbox
 本地 tarball：
 
 ```bash
-dsh plugin --profile <profile> add ./dsh-glassbox-0.1.5.tgz
+dsh plugin --profile <profile> add ./dsh-glassbox-0.2.0.tgz
 ```
 
 安装后完全重启 DSH（桌面端需从托盘退出）以加载客户端 bundle。设置入口在「账号菜单 → 设置 → 玻璃盒」。
@@ -169,12 +169,6 @@ node D:/dshq/packages/cli/dist/index.js test:contract --plugin .
 - `src/client/store/`：设置与掩码记录（localStorage）。
 - `src/client/ui/`：检测卡、条目行、设置页、注入式样式表。
 - `src/client/kit.ts`：宿主契约的结构性类型，运行时不 import 任何 `@deepseek-ai/*`。
-
-## 路线图
-
-- **v1.1**：可解释命中（规则名 / 校验结果）、逐项本会话忽略、自定义词典、发送按钮旁的未处理角标。
-- **v1.2**：隐私回执（每条消息的脱敏 diff）、会话隐私视图。
-- **v2**：host 侧接缝（请求 / 工具 / 日志）与完整数据流可视化。
 
 ## 许可
 

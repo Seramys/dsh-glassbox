@@ -11,6 +11,7 @@ export const NETWORK_RULES: Rule[] = [
   {
     id: 'net.ipv4',
     label: 'IPv4 地址',
+    reason: 'shape',
     category: 'network',
     confidence: 'medium',
     defaultChecked: true,
@@ -23,6 +24,7 @@ export const NETWORK_RULES: Rule[] = [
   {
     id: 'net.mac',
     label: 'MAC 地址',
+    reason: 'shape',
     category: 'network',
     confidence: 'low',
     defaultChecked: false,
@@ -31,6 +33,7 @@ export const NETWORK_RULES: Rule[] = [
   {
     id: 'net.ipv6',
     label: 'IPv6 地址',
+    reason: 'shape',
     category: 'network',
     confidence: 'low',
     defaultChecked: false,
@@ -50,6 +53,7 @@ export const NETWORK_RULES: Rule[] = [
   {
     id: 'dsn',
     label: '数据库连接串',
+    reason: 'context',
     category: 'dsn',
     confidence: 'high',
     defaultChecked: true,
@@ -59,6 +63,7 @@ export const NETWORK_RULES: Rule[] = [
   {
     id: 'web.url.credentials',
     label: 'URL 内嵌密码',
+    reason: 'context',
     category: 'dsn',
     confidence: 'high',
     defaultChecked: true,
@@ -68,6 +73,7 @@ export const NETWORK_RULES: Rule[] = [
   {
     id: 'web.url.query-secret',
     label: 'URL 查询参数密钥',
+    reason: 'context',
     category: 'dsn',
     confidence: 'high',
     defaultChecked: true,
@@ -81,6 +87,7 @@ export const NETWORK_RULES: Rule[] = [
   // ---------------------------------------------------------------------
   {
     id: 'webhook.wecom',
+    reason: 'prefix',
     label: '企业微信 webhook',
     category: 'dsn',
     confidence: 'high',
@@ -89,6 +96,7 @@ export const NETWORK_RULES: Rule[] = [
   },
   {
     id: 'webhook.dingtalk',
+    reason: 'prefix',
     label: '钉钉 webhook',
     category: 'dsn',
     confidence: 'high',
@@ -97,6 +105,7 @@ export const NETWORK_RULES: Rule[] = [
   },
   {
     id: 'webhook.feishu',
+    reason: 'prefix',
     label: '飞书 webhook',
     category: 'dsn',
     confidence: 'high',
@@ -105,6 +114,7 @@ export const NETWORK_RULES: Rule[] = [
   },
   {
     id: 'webhook.slack',
+    reason: 'prefix',
     label: 'Slack webhook',
     category: 'dsn',
     confidence: 'high',

@@ -28,6 +28,7 @@ export const PERSONAL_RULES: Rule[] = [
   // ---------------------------------------------------------------------
   {
     id: 'phone.cn',
+    reason: 'shape',
     label: '大陆手机号',
     category: 'phone',
     confidence: 'high',
@@ -37,6 +38,7 @@ export const PERSONAL_RULES: Rule[] = [
   },
   {
     id: 'phone.landline',
+    reason: 'shape',
     label: '大陆固话',
     category: 'phone',
     confidence: 'medium',
@@ -106,6 +108,7 @@ export const PERSONAL_RULES: Rule[] = [
   },
   {
     id: 'id.passport.cn',
+    reason: 'shape',
     label: '中国护照',
     category: 'identity',
     confidence: 'medium',
@@ -115,6 +118,7 @@ export const PERSONAL_RULES: Rule[] = [
   },
   {
     id: 'id.permits',
+    reason: 'shape',
     label: '港澳台通行证',
     category: 'identity',
     confidence: 'medium',
@@ -147,6 +151,7 @@ export const PERSONAL_RULES: Rule[] = [
   },
   {
     id: 'id.foreign-permanent',
+    reason: 'shape',
     label: '外国人永居证',
     category: 'identity',
     confidence: 'medium',
@@ -156,6 +161,7 @@ export const PERSONAL_RULES: Rule[] = [
   },
   {
     id: 'plate.cn',
+    reason: 'shape',
     label: '车牌',
     category: 'identity',
     confidence: 'low',
@@ -169,6 +175,7 @@ export const PERSONAL_RULES: Rule[] = [
   // ---------------------------------------------------------------------
   {
     id: 'email',
+    reason: 'shape',
     label: '邮箱',
     category: 'email',
     confidence: 'high',

@@ -5,6 +5,7 @@ import { createRecordStore, type RecordStore } from './store/records.ts'
 import { createSettingsStore } from './store/settings.ts'
 import { RedactBar } from './ui/RedactBar.tsx'
 import { SettingsSection } from './ui/SettingsSection.tsx'
+import { ShieldBadge } from './ui/ShieldBadge.tsx'
 import { ensureStyles, removeStyles } from './ui/styles.ts'
 
 /** Slot services this client plugin cannot work without. */
@@ -15,6 +16,9 @@ const DOCK = 'conversation.input.dock'
 
 /** The settings-page slot the options section lives in. */
 const SETTINGS_SECTION = 'settings.section'
+
+/** The composer toolbar slot just before the send action. */
+const INPUT_RIGHT = 'conversation.input.right'
 
 /** localStorage access can throw (sandboxed webviews); degradation is in-memory. */
 function safeLocalStorage(): Storage | null {
@@ -116,6 +120,12 @@ export function apply(ctx: ContextLike): void {
         records,
         ...(clipboard === undefined ? {} : { clipboard }),
       }),
+    )))
+    disposers.push(ctx.slots.inject(INPUT_RIGHT, () => ctx.slots.register(
+      // Toolbar entries render in ascending order, left of the model selector
+      // and the send button.
+      { name: INPUT_RIGHT, id: 'glassbox-badge', order: 20 },
+      (props: SessionSlotProps) => createElement(ShieldBadge, { ...props, t, store }),
     )))
     disposers.push(ctx.slots.inject(SETTINGS_SECTION, () => ctx.slots.register(
       { name: SETTINGS_SECTION, id: 'glassbox', order: 40, label: () => t('settingsNav'), locale: NS },

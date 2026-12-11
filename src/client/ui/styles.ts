@@ -173,12 +173,20 @@ body[data-ds-dark-theme] .dshgb-bar {
 .dshgb-item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 6px;
+  gap: 4px;
+  padding: 2px 4px 2px 6px;
   border-radius: 7px;
-  cursor: pointer;
 }
 .dshgb-item:hover { background: var(--dshgb-hover); }
+.dshgb-item-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  cursor: pointer;
+}
 .dshgb-item input {
   flex: none;
   width: 13px;
@@ -197,8 +205,61 @@ body[data-ds-dark-theme] .dshgb-bar {
   margin-left: auto;
   font-size: 10.5px;
   color: color-mix(in oklch, var(--dshgb-muted) 70%, transparent);
+  cursor: help;
+  text-decoration: underline dotted transparent;
+  text-underline-offset: 2px;
 }
+.dshgb-item-rule:hover {
+  color: var(--dshgb-muted);
+  text-decoration-color: color-mix(in oklch, var(--dshgb-muted) 50%, transparent);
+}
+/* Per-item ignore: quiet until the row is hovered, then a small ghost button. */
+.dshgb-item-ignore {
+  flex: none;
+  height: 20px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: color-mix(in oklch, var(--dshgb-muted) 80%, transparent);
+  font: inherit;
+  font-size: 10.5px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.dshgb-item:hover .dshgb-item-ignore,
+.dshgb-item-ignore:focus-visible { opacity: 1; }
+.dshgb-item-ignore:hover { background: var(--dshgb-hover); color: var(--dshgb-ink); }
+.dshgb-item-ignore:focus-visible { outline: 2px solid var(--dshgb-accent); outline-offset: 1px; }
 .dshgb-apply-inline { margin-top: 6px; align-self: flex-start; }
+
+/* ---- Composer badge (beside the send button) ---------------------------- */
+.dshgb-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: 7px;
+  color: color-mix(in oklch, var(--dshgb-muted) 85%, transparent);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: default;
+  user-select: none;
+}
+.dshgb-badge svg { width: 15px; height: 15px; display: block; }
+.dshgb-badge[data-risky="true"] {
+  color: var(--dshgb-accent-ink);
+  background: var(--dshgb-tint);
+}
+.dshgb-badge-count {
+  font-variant-numeric: tabular-nums;
+  min-width: 9px;
+  text-align: center;
+}
 
 /* ---- Settings section -------------------------------------------------- */
 .dshgb-settings {

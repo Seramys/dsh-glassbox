@@ -56,11 +56,12 @@ it('expands to item rows with masked preview and checkboxes', () => {
   expect(phoneBox.checked).toBe(true)
   const apikeyBox = screen.getByLabelText('category.apikey sk-a…') as HTMLInputElement
   expect(apikeyBox.checked).toBe(true)
-  // The row shows the human label; the rule id stays available as a tooltip.
+  // The row shows the human label; the tooltip carries the rule id and the
+  // reason the rule fired (identity t, so the reason is its locale key).
   expect(screen.getByText('大陆手机号')).toBeTruthy()
-  expect(screen.getByTitle('phone.cn')).toBeTruthy()
+  expect(screen.getByTitle('phone.cn · reason.shape')).toBeTruthy()
   expect(screen.getByText('OpenAI 密钥')).toBeTruthy()
-  expect(screen.getByTitle('key.openai')).toBeTruthy()
+  expect(screen.getByTitle('key.openai · reason.prefix')).toBeTruthy()
   // masked previews render, raw values never do
   expect(screen.getByText('138****8000')).toBeTruthy()
   expect(screen.getByText('sk-a…')).toBeTruthy()

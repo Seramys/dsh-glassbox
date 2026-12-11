@@ -37,6 +37,7 @@ export const FINANCIAL_RULES: Rule[] = [
   // ---------------------------------------------------------------------
   {
     id: 'crypto.btc',
+    reason: 'shape',
     label: '比特币地址',
     category: 'crypto',
     confidence: 'medium',
@@ -48,6 +49,7 @@ export const FINANCIAL_RULES: Rule[] = [
   },
   {
     id: 'crypto.eth',
+    reason: 'shape',
     label: '以太坊地址',
     category: 'crypto',
     confidence: 'medium',
@@ -57,6 +59,7 @@ export const FINANCIAL_RULES: Rule[] = [
   },
   {
     id: 'crypto.mnemonic',
+    reason: 'shape',
     label: '助记词',
     category: 'secret',
     confidence: 'high',

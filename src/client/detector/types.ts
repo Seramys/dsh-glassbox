@@ -14,6 +14,26 @@ export type Category =
 
 export type Confidence = 'high' | 'medium' | 'low'
 
+/**
+ * Why a rule fired, in the terms a user can check. Each reason is a fact the
+ * detector already used to decide — the checksum it ran, the label it matched,
+ * the entropy it measured — so the tooltip explains the decision instead of
+ * restating the pattern.
+ */
+export type HitReason =
+  /** A checksum or structural validation passed (Luhn, MOD 11-2, mod-97…). */
+  | 'checksum'
+  /** The value sat behind an explicit label (`密码：`, `姓名：`). */
+  | 'label'
+  /** The value matched a vendor prefix (`sk-`, `ghp_`, `LTAI`…). */
+  | 'prefix'
+  /** The value was inside a recognised context (`password =`, `Bearer`). */
+  | 'context'
+  /** The value's entropy and character mix crossed the threshold. */
+  | 'entropy'
+  /** The value matched a fixed shape (email, IP, MAC, PEM block). */
+  | 'shape'
+
 export interface Hit {
   category: Category
   ruleId: string
@@ -26,6 +46,8 @@ export interface Hit {
   anchored?: boolean
   /** Human-readable rule name, when the rule has one. */
   label?: string
+  /** Why the rule fired; drives the explanation tooltip. */
+  reason?: HitReason
 }
 
 export interface DetectOptions {
@@ -63,6 +85,12 @@ export interface Rule {
    * one must win even when both cover the same span.
    */
   anchored?: boolean
+  /**
+   * Why this rule fires, for the explanation tooltip. Most rules are one of
+   * these by construction; a rule that validates sets `checksum`, a labelled
+   * rule sets `label`, and so on.
+   */
+  reason?: HitReason
   validate?: (value: string) => boolean
   exclude?: (value: string) => boolean
   confidenceFor?: (value: string) => Confidence
@@ -79,6 +107,8 @@ export interface HitGroup {
   defaultChecked: boolean
   /** Human-readable rule name, when the rule has one. */
   label?: string
+  /** Why the rule fired; drives the explanation tooltip. */
+  reason?: HitReason
 }
 
 /** Display order used by the settings page and the record breakdown. */

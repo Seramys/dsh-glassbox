@@ -10,6 +10,7 @@ import type { Rule } from '../types.ts'
 export const INTERNATIONAL_RULES: Rule[] = [
   {
     id: 'phone.e164',
+    reason: 'shape',
     label: '国际号码',
     category: 'phone',
     confidence: 'medium',
@@ -25,6 +26,7 @@ export const INTERNATIONAL_RULES: Rule[] = [
   },
   {
     id: 'phone.us',
+    reason: 'shape',
     label: '北美号码',
     category: 'phone',
     confidence: 'medium',
@@ -37,6 +39,7 @@ export const INTERNATIONAL_RULES: Rule[] = [
   },
   {
     id: 'phone.uk',
+    reason: 'shape',
     label: '英国号码',
     category: 'phone',
     confidence: 'medium',

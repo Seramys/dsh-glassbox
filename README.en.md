@@ -38,11 +38,11 @@ In one line: **other plugins hide it for you; glassbox lets you watch them do it
 
 ## See it
 
-When the draft contains sensitive data, a card floats on the composer's top edge (zero-height seat: no layout shift, and dsh-cost's whale and edge light stay put):
+When the draft contains sensitive data, a card floats on the composer's top edge (no layout shift, and dsh-cost's whale and edge light stay put). A small shield beside the send button shows how many items are still unhandled:
 
-![Detection bar](assets/readme/detect.png)
+![Detection bar and badge](assets/readme/detect.png)
 
-Expand to review each item:
+Expand to review each item. Every row explains **why** it matched — hover the rule name for the reason (`phone.cn · fixed shape`, `id.cn18 · checksum verified`); the row's "Ignore" link hides that item for the session (false-positive memory):
 
 ![Expanded items](assets/readme/expanded.png)
 
@@ -50,7 +50,7 @@ After one click:
 
 ![Applied](assets/readme/applied.png)
 
-The draft becomes `call me at 【手机号】, key 【API Key】`. Editing the draft afterwards clears the applied summary and detection takes over again.
+The draft becomes `call me at 【手机号】, key 【API Key】` and the badge disappears. Editing the draft afterwards clears the applied summary and detection takes over again.
 
 The card matches the composer's width exactly and sits flush on its top edge; it follows the composer live when a sidebar or the right panel opens, the window resizes, or the session changes:
 
@@ -71,7 +71,7 @@ dsh plugin --profile <profile> add dsh-glassbox
 From a local tarball:
 
 ```bash
-dsh plugin --profile <profile> add ./dsh-glassbox-0.1.5.tgz
+dsh plugin --profile <profile> add ./dsh-glassbox-0.2.0.tgz
 ```
 
 Fully restart DSH afterwards (on desktop, quit from the tray) so the client bundle loads. Settings live under the account menu → Settings → Glassbox.
@@ -169,12 +169,6 @@ Layout:
 - `src/client/store/`: settings and masked records (localStorage).
 - `src/client/ui/`: detection card, item rows, settings section, injected stylesheet.
 - `src/client/kit.ts`: structural host-contract types; no `@deepseek-ai/*` runtime imports.
-
-## Roadmap
-
-- **v1.1**: explainable hits (rule name / checksum result), per-item session dismissal, custom dictionary, an unhandled-count badge beside the send button.
-- **v1.2**: privacy receipts (per-message redaction diff) and a session privacy view.
-- **v2**: host-side seams (request / tools / logs) and the full data-flow visualization.
 
 ## License
 

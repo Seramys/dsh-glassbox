@@ -1,9 +1,25 @@
 import { GITLEAKS_AS_RULES } from './gitleaks.ts'
 import { LOCAL_RULES } from './rules/index.ts'
-import type { Category, Confidence, DetectOptions, Hit, Rule } from './types.ts'
+import type { Category, Confidence, DetectOptions, Hit, HitReason, Rule } from './types.ts'
 
 /** Every rule the detector runs: hand-written local rules plus gitleaks. */
 export const RULES: readonly Rule[] = [...LOCAL_RULES, ...GITLEAKS_AS_RULES]
+
+/**
+ * The reason a rule fires, when the rule does not state one. A rule that
+ * validates is explaining a checksum; a labelled rule is explaining its label;
+ * everything else is a fixed shape or a vendor prefix, which the id's domain
+ * already says.
+ */
+function inferReason(rule: Rule): HitReason {
+  if (rule.reason !== undefined) return rule.reason
+  if (rule.anchored === true) return 'label'
+  if (rule.validate !== undefined) return 'checksum'
+  const domain = rule.id.split('.')[0]
+  if (domain === 'key') return 'prefix'
+  if (domain === 'assign' || domain === 'bearer') return 'context'
+  return 'shape'
+}
 
 /**
  * Per-category result cap, applied after sorting hits by position.
@@ -54,6 +70,7 @@ function runRule(text: string, rule: Rule): Hit[] {
       defaultChecked: rule.defaultChecked && confidence !== 'low',
       ...(rule.anchored === true ? { anchored: true } : {}),
       ...(rule.label !== undefined ? { label: rule.label } : {}),
+      reason: inferReason(rule),
     })
     // A self-overlap-free rule yields ascending positions, so the first
     // MAX_HITS_PER_CATEGORY hits are the ones the final cap would keep.
@@ -137,6 +154,7 @@ function scanEntropy(text: string, mode: 'hint' | 'check'): Hit[] {
       value,
       confidence: 'low',
       defaultChecked: mode === 'check',
+      reason: 'entropy',
     })
   }
   return hits

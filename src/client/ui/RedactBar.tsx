@@ -204,6 +204,12 @@ export function RedactBar(props: RedactBarProps): JSX.Element | null {
   const [expanded, setExpanded] = useState(false)
   /** Checkbox state per group, re-seeded from `defaultChecked` at each scan. */
   const [selection, setSelection] = useState<Record<string, boolean>>({})
+  /**
+   * Groups the user dismissed for this session ("this is a false positive").
+   * Keyed by rule + value, so the same value stays hidden across rescans but a
+   * different value of the same rule still reports.
+   */
+  const [ignored, setIgnored] = useState<ReadonlySet<string>>(() => new Set())
   /** Bumped on every scan/settings change so rows remount with fresh defaults. */
   const [version, setVersion] = useState(0)
   /** The result of the last successful replacement, kept for the summary + undo. */
@@ -322,7 +328,8 @@ export function RedactBar(props: RedactBarProps): JSX.Element | null {
       categories: settings.categories,
       highEntropy: settings.highEntropy,
     })
-    const nextGroups = groupHits(hits)
+    const allGroups = groupHits(hits)
+    const nextGroups = allGroups.filter((group) => !ignored.has(groupKey(group)))
     const nextSelection: Record<string, boolean> = {}
     for (const group of nextGroups) nextSelection[groupKey(group)] = group.defaultChecked
     setGroups(nextGroups)
@@ -452,6 +459,21 @@ export function RedactBar(props: RedactBarProps): JSX.Element | null {
       remaining,
     })
     setNotice(null)
+  }
+
+  /**
+   * Hide one group for the rest of the session. The next scan re-runs and the
+   * filter above drops it, so the bar reflects the user's judgement rather
+   * than re-asking about the same value on every keystroke.
+   */
+  const ignoreGroup = (group: HitGroup): void => {
+    const key = groupKey(group)
+    setIgnored((prev) => {
+      const next = new Set(prev)
+      next.add(key)
+      return next
+    })
+    setGroups((prev) => prev.filter((candidate) => groupKey(candidate) !== key))
   }
 
   const undo = (): void => {
@@ -608,6 +630,7 @@ export function RedactBar(props: RedactBarProps): JSX.Element | null {
                     onToggle={(checked) =>
                       setSelection((prev) => ({ ...prev, [groupKey(group)]: checked }))
                     }
+                    onIgnore={() => ignoreGroup(group)}
                   />
                 ))}
                 {!appliedNow && (

@@ -15,6 +15,7 @@ export const CREDENTIAL_RULES: Rule[] = [
   // ---------------------------------------------------------------------
   {
     id: 'key.openai',
+    reason: 'prefix',
     label: 'OpenAI 密钥',
     category: 'apikey',
     confidence: 'high',
@@ -28,6 +29,7 @@ export const CREDENTIAL_RULES: Rule[] = [
   },
   {
     id: 'key.github',
+    reason: 'prefix',
     label: 'GitHub 令牌',
     category: 'apikey',
     confidence: 'high',
@@ -37,6 +39,7 @@ export const CREDENTIAL_RULES: Rule[] = [
   },
   {
     id: 'key.aws',
+    reason: 'prefix',
     label: 'AWS 密钥',
     category: 'apikey',
     confidence: 'high',
@@ -48,6 +51,7 @@ export const CREDENTIAL_RULES: Rule[] = [
   },
   {
     id: 'key.slackgoogle',
+    reason: 'prefix',
     label: 'Slack/Google 密钥',
     category: 'apikey',
     confidence: 'high',
@@ -56,6 +60,7 @@ export const CREDENTIAL_RULES: Rule[] = [
   },
   {
     id: 'key.aliyun',
+    reason: 'prefix',
     label: '阿里云 AccessKey',
     category: 'apikey',
     confidence: 'high',
@@ -65,6 +70,7 @@ export const CREDENTIAL_RULES: Rule[] = [
   },
   {
     id: 'key.tencent',
+    reason: 'prefix',
     label: '腾讯云 SecretId',
     category: 'apikey',
     confidence: 'high',
@@ -74,6 +80,7 @@ export const CREDENTIAL_RULES: Rule[] = [
   },
   {
     id: 'key.huawei',
+    reason: 'prefix',
     label: '华为云密钥',
     category: 'apikey',
     confidence: 'medium',
@@ -83,6 +90,7 @@ export const CREDENTIAL_RULES: Rule[] = [
   },
   {
     id: 'key.azure-storage',
+    reason: 'prefix',
     label: 'Azure 存储密钥',
     category: 'apikey',
     confidence: 'high',
@@ -93,6 +101,7 @@ export const CREDENTIAL_RULES: Rule[] = [
   },
   {
     id: 'key.digitalocean',
+    reason: 'prefix',
     label: 'DigitalOcean 令牌',
     category: 'apikey',
     confidence: 'high',
@@ -101,6 +110,7 @@ export const CREDENTIAL_RULES: Rule[] = [
   },
   {
     id: 'key.npm',
+    reason: 'prefix',
     label: 'npm 令牌',
     category: 'apikey',
     confidence: 'high',
@@ -113,6 +123,7 @@ export const CREDENTIAL_RULES: Rule[] = [
   // ---------------------------------------------------------------------
   {
     id: 'jwt',
+    reason: 'prefix',
     label: 'JWT 令牌',
     category: 'apikey',
     confidence: 'high',
@@ -130,6 +141,7 @@ export const CREDENTIAL_RULES: Rule[] = [
   },
   {
     id: 'pem',
+    reason: 'shape',
     label: '私钥文件',
     category: 'pem',
     confidence: 'high',
