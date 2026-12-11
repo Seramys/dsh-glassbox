@@ -1,0 +1,103 @@
+{
+  "name": "dsh-glassbox",
+  "version": "0.1.0",
+  "description": "DSH 的玻璃盒：在输入框上方本地识别手机号、身份证、银行卡、API Key、私钥与连接串，逐项勾选、一键换成占位符、可撤销，记录只留掩码。零网络、不读剪贴板——你看到的就是模型收到的。Glassbox for DeepSeek Harness: visible, item-by-item, undoable redaction at the composer, masked records only.",
+  "license": "MIT",
+  "author": "Seramys",
+  "type": "module",
+  "main": "lib/index.js",
+  "icon": "icon.png",
+  "homepage": "https://github.com/Seramys/dsh-glassbox#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Seramys/dsh-glassbox.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Seramys/dsh-glassbox/issues"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "privacy",
+    "redaction",
+    "pii",
+    "sensitive-data",
+    "api-key",
+    "composer",
+    "input-guard",
+    "undoable",
+    "local-first",
+    "zero-dependency",
+    "chinese-pii",
+    "secret-scanning",
+    "data-loss-prevention",
+    "masked-audit",
+    "agent-safety"
+  ],
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "icon.png",
+    "README.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "assets/brand/logo.webp",
+    "assets/readme/hero.png",
+    "assets/readme/detect.png",
+    "assets/readme/expanded.png",
+    "assets/readme/applied.png"
+  ],
+  "engines": {
+    "dsh": ">=0.2.2-rc.3 <0.3.0",
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-locale"
+      ],
+      "external": [],
+      "platform": "web"
+    },
+    "manifestVersion": 1
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.1.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/react": "^16.3.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "jsdom": "^31.0.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tsdown": "^0.22.2",
+    "typescript": "^5.6.0",
+    "vitest": "^4.1.8"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  }
+}

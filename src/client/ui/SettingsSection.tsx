@@ -1,0 +1,194 @@
+import { useEffect, useState } from 'react'
+import type { Category } from '../detector/types.ts'
+import type { Translator } from '../kit.ts'
+import type { RecordStore } from '../store/records.ts'
+import type { Settings, SettingsStore } from '../store/settings.ts'
+
+/** Detection categories in the fixed order the settings page lists them. */
+const CATEGORIES: readonly Category[] = [
+  'phone',
+  'idcard',
+  'bankcard',
+  'apikey',
+  'secret',
+  'pem',
+  'dsn',
+  'suspicious',
+]
+
+/** Props for the settings-page section registered as `settings.section`. */
+export interface SettingsSectionProps {
+  readonly t: Translator
+  readonly store: SettingsStore
+  /** Optional records facade; absent disables clearing (nothing to clear). */
+  readonly records?: RecordStore & { count?: () => number }
+}
+
+/** The outcome of a confirmed clear, shown beside the button. */
+interface ClearedState {
+  readonly count: number | null
+}
+
+/**
+ * Glassbox settings page section.
+ *
+ * Every control mirrors the shared `SettingsStore`: changes are written with
+ * `store.set(...)` and the rendered state follows the store subscription, so
+ * external changes are reflected too. Accessible names are the translated
+ * labels, so a screen reader hears the localized copy; an identity translator
+ * makes the very same controls findable by locale key in tests. Clearing
+ * records takes two clicks: the first flips the button into its confirm state,
+ * the second clears and reports how many records were removed.
+ */
+export function SettingsSection({ t, store, records }: SettingsSectionProps): JSX.Element {
+  const [settings, setSettings] = useState<Settings>(() => store.get())
+  const [confirming, setConfirming] = useState(false)
+  const [cleared, setCleared] = useState<ClearedState | null>(null)
+
+  // Follow external store changes; unsubscribe on unmount. An unrelated
+  // settings change disarms a pending clear confirmation.
+  useEffect(() => {
+    setSettings(store.get())
+    return store.subscribe((next) => {
+      setSettings(next)
+      setConfirming(false)
+    })
+  }, [store])
+
+  const update = (patch: Partial<Settings>): void => {
+    store.set(patch)
+  }
+
+  const clearRecords = (): void => {
+    if (records === undefined) return
+    if (!confirming) {
+      setConfirming(true)
+      setCleared(null)
+      return
+    }
+    const count = records.count?.()
+    records.clear()
+    setCleared({ count: count ?? null })
+    setConfirming(false)
+  }
+
+  return (
+    <section className="dshgb-settings dshgb-scope">
+      <h2>{t('settings.title')}</h2>
+
+      <label>
+        <input
+          type="checkbox"
+          aria-label={t('settings.enabled')}
+          checked={settings.enabled}
+          onChange={(event) => update({ enabled: event.target.checked })}
+        />
+        {t('settings.enabled')}
+      </label>
+
+      <fieldset>
+        <legend>{t('settings.categories')}</legend>
+        {CATEGORIES.map((category) => (
+          <label key={category}>
+            <input
+              type="checkbox"
+              aria-label={t(`category.${category}`)}
+              checked={settings.categories[category]}
+              onChange={(event) =>
+                update({
+                  categories: { ...settings.categories, [category]: event.target.checked },
+                })
+              }
+            />
+            {t(`category.${category}`)}
+          </label>
+        ))}
+      </fieldset>
+
+      <fieldset>
+        <legend>{t('settings.style')}</legend>
+        <label>
+          <input
+            type="radio"
+            name="dshgb-style"
+            aria-label={t('settings.styleMask')}
+            checked={settings.style === 'mask'}
+            onChange={() => update({ style: 'mask' })}
+          />
+          {t('settings.styleMask')}
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="dshgb-style"
+            aria-label={t('settings.styleTag')}
+            checked={settings.style === 'placeholder'}
+            onChange={() => update({ style: 'placeholder' })}
+          />
+          {t('settings.styleTag')}
+        </label>
+      </fieldset>
+
+      <label>
+        <input
+          type="checkbox"
+          aria-label={t('settings.numberPlaceholders')}
+          checked={settings.numberPlaceholders}
+          onChange={(event) => update({ numberPlaceholders: event.target.checked })}
+        />
+        {t('settings.numberPlaceholders')}
+      </label>
+
+      <label>
+        {t('settings.highEntropy')}
+        <select
+          aria-label={t('settings.highEntropy')}
+          value={settings.highEntropy}
+          onChange={(event) =>
+            update({ highEntropy: event.target.value as Settings['highEntropy'] })
+          }
+        >
+          <option value="off">{t('settings.highEntropyOff')}</option>
+          <option value="hint">{t('settings.highEntropyHint')}</option>
+          <option value="check">{t('settings.highEntropyCheck')}</option>
+        </select>
+      </label>
+
+      <label>
+        {t('settings.records')}
+        <select
+          aria-label={t('settings.records')}
+          value={settings.records}
+          onChange={(event) => update({ records: event.target.value as Settings['records'] })}
+        >
+          <option value="off">{t('settings.recordsOff')}</option>
+          <option value="session">{t('settings.recordsSession')}</option>
+          <option value="persist">{t('settings.recordsPersist')}</option>
+        </select>
+      </label>
+
+      <div>
+        <button
+          type="button"
+          className="dshgb-settings-btn"
+          aria-label={t(confirming ? 'settings.clearConfirm' : 'settings.clearRecords')}
+          disabled={records === undefined}
+          onClick={clearRecords}
+        >
+          {t(confirming ? 'settings.clearConfirm' : 'settings.clearRecords')}
+        </button>
+        {cleared !== null && (
+          <span className="dshgb-settings-status" role="status" aria-live="polite">
+            {t('settings.cleared')}
+            {cleared.count !== null ? ` (${cleared.count})` : ''}
+          </span>
+        )}
+      </div>
+
+      <div>
+        <span>{t('settings.language')}</span>{' '}
+        <span>{t('settings.languageHost')}</span>
+      </div>
+    </section>
+  )
+}
