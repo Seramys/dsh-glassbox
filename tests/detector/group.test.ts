@@ -3,7 +3,7 @@ import { scanDraft } from '../../src/client/detector/engine.ts'
 import { groupHits } from '../../src/client/detector/group.ts'
 import type { DetectOptions } from '../../src/client/detector/types.ts'
 
-const ALL: DetectOptions['categories'] = { phone: true, idcard: true, bankcard: true, apikey: true, secret: true, pem: true, dsn: true, suspicious: true }
+const ALL: DetectOptions['categories'] = { phone: true, idcard: true, bankcard: true, crypto: true, email: true, network: true, identity: true, apikey: true, secret: true, pem: true, dsn: true, suspicious: true }
 const opts = { categories: ALL, highEntropy: 'hint' as const }
 
 it('merges same value with count and first preview', () => {

@@ -1,5 +1,9 @@
-import { RULES } from './rules.ts'
+import { GITLEAKS_AS_RULES } from './gitleaks.ts'
+import { LOCAL_RULES } from './rules/index.ts'
 import type { Category, Confidence, DetectOptions, Hit, Rule } from './types.ts'
+
+/** Every rule the detector runs: hand-written local rules plus gitleaks. */
+export const RULES: readonly Rule[] = [...LOCAL_RULES, ...GITLEAKS_AS_RULES]
 
 /**
  * Per-category result cap, applied after sorting hits by position.
@@ -28,9 +32,15 @@ function runRule(text: string, rule: Rule): Hit[] {
       continue
     }
     const captured = rule.group != null ? match[rule.group] : undefined
-    const value = captured ?? match[0]
-    const start = match.index + match[0].indexOf(value)
+    let value = captured ?? match[0]
+    let start = match.index + match[0].indexOf(value)
+    if (rule.trim === true) {
+      const lead = value.length - value.trimStart().length
+      value = value.trim()
+      start += lead
+    }
     const end = start + value.length
+    if (value.length === 0) continue
     if (rule.validate && !rule.validate(value)) continue
     if (rule.exclude && rule.exclude(value)) continue
     const confidence = rule.confidenceFor ? rule.confidenceFor(value) : rule.confidence
@@ -42,6 +52,8 @@ function runRule(text: string, rule: Rule): Hit[] {
       value,
       confidence,
       defaultChecked: rule.defaultChecked && confidence !== 'low',
+      ...(rule.anchored === true ? { anchored: true } : {}),
+      ...(rule.label !== undefined ? { label: rule.label } : {}),
     })
     // A self-overlap-free rule yields ascending positions, so the first
     // MAX_HITS_PER_CATEGORY hits are the ones the final cap would keep.
@@ -141,6 +153,8 @@ function scanEntropy(text: string, mode: 'hint' | 'check'): Hit[] {
 function resolveOverlaps(hits: Hit[]): Hit[] {
   const ranked = [...hits].sort(
     (a, b) =>
+      // A rule that matched on an explicit label outranks a bare shape.
+      Number(b.anchored === true) - Number(a.anchored === true) ||
       CONFIDENCE_RANK[b.confidence] - CONFIDENCE_RANK[a.confidence] ||
       b.end - b.start - (a.end - a.start) ||
       a.start - b.start,
@@ -152,16 +166,71 @@ function resolveOverlaps(hits: Hit[]): Hit[] {
   return kept
 }
 
+/**
+ * Keyword gate: a rule with keywords only runs when the lowercased draft
+ * contains at least one of them. Computed lazily so drafts that match nothing
+ * still pay for a single lowercase pass, not one per keyword rule.
+ */
+function keywordGate(text: string): (rule: Rule) => boolean {
+  let lower: string | null = null
+  return (rule) => {
+    if (rule.keywords === undefined || rule.keywords.length === 0) return true
+    if (lower === null) lower = text.toLowerCase()
+    return rule.keywords.some((keyword) => lower!.includes(keyword))
+  }
+}
+
+/**
+ * Longest unbroken non-whitespace run a rule is allowed to look at. Real
+ * credentials are far shorter; a longer run is a pasted blob (minified code,
+ * a base64 body, a wall of `x`). Several gitleaks patterns backtrack
+ * quadratically across such a run — a 512KB blob took nine seconds — so the
+ * scan view blanks them to spaces.
+ *
+ * Blanking keeps the length identical, so every offset a rule reports still
+ * indexes the real draft; nothing downstream needs to remap.
+ */
+const MAX_TOKEN_RUN = 2048
+
+/** The draft as rules see it: over-long runs replaced by equal-length spaces. */
+function scanView(text: string): string {
+  if (text.length < MAX_TOKEN_RUN) return text
+  let out: string | null = null
+  let runStart = -1
+  const blank = (from: number, to: number): void => {
+    if (to - from <= MAX_TOKEN_RUN) return
+    if (out === null) out = text
+    out = out.slice(0, from) + ' '.repeat(to - from) + out.slice(to)
+  }
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i)
+    const isSpace = code === 32 || code === 9 || code === 10 || code === 13 || code === 0x3000
+    if (isSpace) {
+      if (runStart >= 0) {
+        blank(runStart, i)
+        runStart = -1
+      }
+    } else if (runStart < 0) {
+      runStart = i
+    }
+  }
+  if (runStart >= 0) blank(runStart, text.length)
+  return out ?? text
+}
+
 /** Scans a draft for sensitive data. Purely local and deterministic. */
 export function scanDraft(text: string, options: DetectOptions): Hit[] {
   const hits: Hit[] = []
+  const view = scanView(text)
+  const gate = keywordGate(view)
   for (const rule of RULES) {
     if (!options.categories[rule.category]) continue
-    hits.push(...runRule(text, rule))
+    if (!gate(rule)) continue
+    hits.push(...runRule(view, rule))
   }
   // The entropy path is gated by the `suspicious` category switch too.
   if (options.categories.suspicious && options.highEntropy !== 'off') {
-    hits.push(...scanEntropy(text, options.highEntropy))
+    hits.push(...scanEntropy(view, options.highEntropy))
   }
   const resolved = resolveOverlaps(hits)
   resolved.sort((a, b) => a.start - b.start || a.end - b.end)

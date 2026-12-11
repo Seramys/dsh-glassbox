@@ -27,7 +27,9 @@ export function ItemRow({ group, t, defaultChecked, onToggle }: ItemRowProps): J
       />
       <span className="dshgb-item-cat">{t(`category.${group.category}`)}</span>
       <span className="dshgb-item-value">{group.preview}</span>
-      <span className="dshgb-item-rule">{group.ruleId}</span>
+      <span className="dshgb-item-rule" title={group.ruleId}>
+        {group.label ?? group.ruleId}
+      </span>
     </label>
   )
 }

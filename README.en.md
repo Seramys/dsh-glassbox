@@ -71,32 +71,40 @@ dsh plugin --profile <profile> add dsh-glassbox
 From a local tarball:
 
 ```bash
-dsh plugin --profile <profile> add ./dsh-glassbox-0.1.3.tgz
+dsh plugin --profile <profile> add ./dsh-glassbox-0.1.4.tgz
 ```
 
 Fully restart DSH afterwards (on desktop, quit from the tray) so the client bundle loads. Settings live under the account menu → Settings → Glassbox.
 
 ## What it detects
 
-All local and deterministic; every hit carries a rule id and a confidence.
+All local and deterministic: **282 rules** (61 hand-written + 221 ported gitleaks vendor signatures). Every hit carries a rule id, a human-readable name and a confidence; the library layout is documented in [docs/rules.md](docs/rules.md).
 
 | Category | Rule | Confidence |
 |---|---|---|
-| Phone (CN) | Mainland `1[3-9]` + 9 digits, optional `+86`; not adjacent to letters/digits | high |
-| ID card (CN) | 18 digits + MOD 11-2 checksum + valid birth date + area code (medium when the area is unusual) | high |
-| Bank card | 13–19 digits + Luhn + leading 2–6 | medium |
-| API keys / tokens | `sk-`, `ghp_`/`github_pat_`, `AKIA`, Slack, Google, JWT, Bearer | high |
-| Generic assignments | `api_key=`, `password:`, `token=` and friends; placeholder values excluded | medium |
-| Private keys | PEM `BEGIN … PRIVATE KEY` blocks | high |
-| Connection strings | `postgres://user:pass@`, `mongodb+srv://…`, etc. | high |
+| Phone (CN) | Mainland `1[3-9]` + 9 digits; optional `+86`; separator forms `138 0013 8000` / `138-0013-8000`; not adjacent to letters/digits | high |
+| International | E.164 (`+44 20 7946 0958`), North American `(415) 555-0132`, UK local numbers | medium |
+| Landline (CN) | Real area code (3–4 digits) + 7–8 digit number, separators allowed; area-code allowlist filters order numbers | medium |
+| ID card (CN) | 18 digits + MOD 11-2 checksum + valid birth date + area code (medium when unusual); 15-digit legacy checked by birth date, unchecked by default | high |
+| Bank card | 13–19 digits + Luhn + leading 2–6; IBAN mod-97 | medium / high |
+| Crypto | BTC / ETH addresses, labelled BIP-39 mnemonics | medium / high |
+| Email | Standard addresses; placeholder addresses such as `example.com` and `noreply@` excluded | high |
+| Network | Public IPv4 (private downgraded to a hint), IPv6, MAC; loopback and broadcast excluded | medium / low |
+| Other IDs | Hong Kong ID, Taiwan ID, Chinese passport, HK/Macau/Taiwan permits, driver licence, military ID, foreign permanent-resident ID, licence plate, unified social credit code (checksum- or label-verified) | medium / high |
+| Chinese PII | Labelled names, addresses, WeChat IDs, QQ numbers, student/staff numbers, medical record numbers, policy numbers, securities accounts | medium |
+| Overseas PII | US SSN, UK NINO, Japanese My Number, Korean RRN, EU VAT, Canadian SIN | medium |
+| API keys / tokens | Built-in rules + **221 ported gitleaks vendor signatures** (Stripe, Anthropic, Alibaba Cloud, Tencent Cloud, DingTalk, WeCom, Feishu and 129 vendor families) | high |
+| Generic assignments | English key names (`api_key=`, `password:`, `token=`; value ≥6 chars) and Chinese labels (`密码：`, `密钥：`, `口令：`, `卡号：`, `验证码：`); placeholders excluded | medium |
+| Private keys | PEM `BEGIN … PRIVATE KEY` blocks (RSA / EC / OPENSSH) | high |
+| Connection strings | `postgres://user:pass@`, `mongodb+srv://…`, credentials in URLs, secrets in URL query strings, WeCom/DingTalk/Feishu/Slack webhooks | high |
 | High-entropy suspect | 32–128 chars, ≥3 character classes, Shannon entropy ≥3.5; hint only, unchecked | low |
 
-False-positive defences: boundaries, ID checksum and birth date, Luhn, placeholder exclusions, and `sha256:` / `md5:` / `integrity=` / `data:image/` context exclusions. Anything still wrong can be dismissed.
+False-positive defences: boundaries, ID/passport/credit-code checksums, Luhn, bare hex-digest exclusion (git hashes, sha256), placeholder exclusions, `sha256:` / `md5:` / `integrity=` / `data:image/` context exclusions, and a scan view that blanks unbroken runs over 2048 chars (regex-backtracking guard: a 512KB blob went from 9.3s to 56ms). Anything still wrong can be dismissed.
 
 ## Replacement and records
 
-- Placeholders: `【手机号】`, `【身份证号】`, `【银行卡号】`, `【API Key】`, `【密钥】`, `【私钥】`, `【连接串】`, `【疑似密钥】`; duplicates of the same category are numbered (`【手机号1】`).
-- Mask style (switchable in settings): phone `138****8000`, ID first 3 + last 4, bank card first 4 + last 4, key first 4 + `…`.
+- Placeholders: `【手机号】`, `【身份证号】`, `【银行卡号】`, `【邮箱】`, `【网络地址】`, `【证件号】`, `【API Key】`, `【密钥】`, `【私钥】`, `【连接串】`, `【疑似密钥】`; duplicates of the same category are numbered (`【手机号1】`).
+- Mask style (switchable in settings): phone `138****8000`, ID/other IDs first 3 + last 4, bank card first 4 + last 4, email `zh***@domain`, IP first 4 + last 2, key first 4 + `…`.
 - Records keep category, time, rule id, masked preview and placeholder only — never raw values. Max 200 records per session and 30 sessions in `localStorage` under `dshgb.records.v1`.
 - Drafts with `@` file references cannot be whole-draft replaced without dropping the chips: the card then offers "Copy redacted version" and records only after the clipboard write succeeds.
 - Quote chips are flattened to plain text on replacement; their content is preserved.

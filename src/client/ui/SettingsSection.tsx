@@ -1,20 +1,11 @@
 import { useEffect, useState } from 'react'
-import type { Category } from '../detector/types.ts'
+import { CATEGORY_ORDER } from '../detector/types.ts'
 import type { Translator } from '../kit.ts'
 import type { RecordStore } from '../store/records.ts'
 import type { Settings, SettingsStore } from '../store/settings.ts'
 
 /** Detection categories in the fixed order the settings page lists them. */
-const CATEGORIES: readonly Category[] = [
-  'phone',
-  'idcard',
-  'bankcard',
-  'apikey',
-  'secret',
-  'pem',
-  'dsn',
-  'suspicious',
-]
+const CATEGORIES = CATEGORY_ORDER
 
 /** Props for the settings-page section registered as `settings.section`. */
 export interface SettingsSectionProps {

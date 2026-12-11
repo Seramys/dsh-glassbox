@@ -18,9 +18,16 @@ export function maskValue(category: Category, value: string): string {
   switch (category) {
     case 'phone':
     case 'idcard':
+    case 'identity':
       return starMask(value, 3, 4)
     case 'bankcard':
       return starMask(value, 4, 4)
+    case 'crypto':
+      return headEllipsisTail(value, 4, 4)
+    case 'email':
+      return emailMask(value)
+    case 'network':
+      return headEllipsisTail(value, 4, 2)
     case 'apikey':
       return value.slice(0, 4) + '…'
     case 'secret':
@@ -29,4 +36,13 @@ export function maskValue(category: Category, value: string): string {
     case 'suspicious':
       return headEllipsisTail(value, 2, 2)
   }
+}
+
+/** Keeps the first two local chars and the domain's TLD shape, hides the rest. */
+function emailMask(value: string): string {
+  const at = value.lastIndexOf('@')
+  if (at <= 0) return headEllipsisTail(value, 2, 2)
+  const local = value.slice(0, at)
+  const domain = value.slice(at)
+  return local.slice(0, 2) + '***' + domain
 }

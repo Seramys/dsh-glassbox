@@ -10,7 +10,7 @@ afterEach(cleanup)
 
 const t = (key: string): string => key
 
-const CATEGORIES = ['phone', 'idcard', 'bankcard', 'apikey', 'secret', 'pem', 'dsn', 'suspicious']
+const CATEGORIES = ['phone', 'idcard', 'bankcard', 'crypto', 'email', 'network', 'identity', 'apikey', 'secret', 'pem', 'dsn', 'suspicious']
 
 it('renders eight category switches and stores a category toggle', () => {
   const store = createSettingsStore(null)

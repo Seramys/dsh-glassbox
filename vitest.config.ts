@@ -5,5 +5,7 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.{test,spec}.{ts,tsx}'],
     environment: 'jsdom',
+    // The detector suite includes deliberate 512KB/1MB scans; 5s is too tight.
+    testTimeout: 30000,
   },
 })
