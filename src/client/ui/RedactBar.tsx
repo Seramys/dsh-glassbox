@@ -68,6 +68,37 @@ interface AppliedState {
   readonly remaining: readonly HitGroup[]
 }
 
+
+/** Viewport-relative anchor of the active composer card. */
+interface ComposerAnchor {
+  readonly left: number
+  readonly width: number
+  readonly bottom: number
+}
+
+/**
+ * The composer card the bar should sit on: the visible card closest to the
+ * viewport bottom (the resident composer in a conversation, the hero card
+ * otherwise). Sidebars and the right panel move/resize it; callers remeasure.
+ */
+function findComposerCard(): HTMLElement | null {
+  if (typeof document === 'undefined') return null
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-composer-card]'))
+  let best: HTMLElement | null = null
+  let bestBottom = -Infinity
+  for (const card of cards) {
+    const rect = card.getBoundingClientRect()
+    if (rect.width <= 0 || rect.height <= 0) continue
+    if (rect.bottom <= 0 || rect.top >= window.innerHeight) continue
+    if (getComputedStyle(card).visibility === 'hidden') continue
+    if (rect.bottom > bestBottom) {
+      bestBottom = rect.bottom
+      best = card
+    }
+  }
+  return best
+}
+
 /** Shield glyph matching the host's line-icon language. */
 function ShieldIcon(): JSX.Element {
   return (
@@ -192,6 +223,70 @@ export function RedactBar(props: RedactBarProps): JSX.Element | null {
   useEffect(() => {
     ensureStyles()
   }, [])
+
+  // Anchor the fixed bar to the live composer card. The card moves and resizes
+  // when sidebars/panels open, the session switches, or the window changes, so
+  // remeasure on resize, scroll, card resize and DOM replacement.
+  const [anchor, setAnchor] = useState<ComposerAnchor | null>(null)
+  const [hasWhale, setHasWhale] = useState(false)
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return
+    let frame = 0
+    let observed: HTMLElement | null = null
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(() => schedule()) : null
+    const measure = (): void => {
+      frame = 0
+      const card = findComposerCard()
+      if (observer !== null && observed !== card) {
+        observer.disconnect()
+        if (card !== null) observer.observe(card)
+        observed = card
+      }
+      if (card === null) {
+        setAnchor(null)
+        return
+      }
+      const rect = card.getBoundingClientRect()
+      // The bar's bottom edge sits one pixel inside the card so no subpixel
+      // seam can show between the two surfaces.
+      const next = { left: rect.left, width: rect.width, bottom: window.innerHeight - rect.top + 1 }
+      setAnchor((prev) => (prev !== null && prev.left === next.left && prev.width === next.width && prev.bottom === next.bottom ? prev : next))
+      // dsh-cost's whale rides the same dock row and overlaps the card's
+      // top-right corner; reserve room for it when its seat is mounted.
+      setHasWhale(document.querySelector('.dshCostWhaleSeat') !== null)
+    }
+    const schedule = (): void => {
+      if (frame !== 0) return
+      frame = (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(measure) : window.setTimeout(measure, 16)) as unknown as number
+    }
+    schedule()
+    // Sidebars and panels animate their width; a light poll keeps the bar glued
+    // to the card through the animation without listening to every frame.
+    const poll = window.setInterval(measure, 200)
+    window.addEventListener('resize', schedule)
+    window.addEventListener('scroll', schedule, true)
+    const mutations = new MutationObserver(schedule)
+    mutations.observe(document.body, { childList: true, subtree: true })
+    return () => {
+      if (frame !== 0) {
+        if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame)
+        else window.clearTimeout(frame)
+      }
+      window.clearInterval(poll)
+      window.removeEventListener('resize', schedule)
+      window.removeEventListener('scroll', schedule, true)
+      observer?.disconnect()
+      mutations.disconnect()
+    }
+  }, [])
+  const barStyle = anchor === null
+    ? undefined
+    : {
+        left: `${anchor.left}px`,
+        width: `${anchor.width}px`,
+        right: 'auto',
+        bottom: `${anchor.bottom}px`,
+      }
 
   /**
    * The store an action writes to: an injected facade wins; otherwise a
@@ -363,7 +458,7 @@ export function RedactBar(props: RedactBarProps): JSX.Element | null {
   if (oversized && scannedFor !== draft && applied === null) {
     return (
       <div className="dshgb-seat dshgb-scope">
-        <div className="dshgb-bar" role="status" aria-live="polite">
+        <div className="dshgb-bar" role="status" aria-live="polite" style={barStyle} data-whale={hasWhale ? 'true' : undefined}>
           <div className="dshgb-row">
             <span className="dshgb-shield" aria-hidden="true"><ShieldIcon /></span>
             <div className="dshgb-head">
@@ -402,7 +497,7 @@ export function RedactBar(props: RedactBarProps): JSX.Element | null {
 
   return (
     <div className="dshgb-seat dshgb-scope">
-      <div className="dshgb-bar" role="status" aria-live="polite">
+      <div className="dshgb-bar" role="status" aria-live="polite" style={barStyle} data-whale={hasWhale ? 'true' : undefined}>
         <div className="dshgb-row">
           <span className="dshgb-shield" aria-hidden="true">
             {appliedNow ? <CheckIcon /> : <ShieldIcon />}

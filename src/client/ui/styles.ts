@@ -37,29 +37,31 @@ body[data-ds-dark-theme] .dshgb-scope {
 
 /* ---- The composer seat ------------------------------------------------- */
 .dshgb-seat {
-  position: relative;
+  /* Out of flow: contributes no flex item, so dsh-cost's whale seat and edge
+     light stay flush with the card. The bar itself is fixed and anchored by JS. */
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
   height: 0;
-  width: min(
-    100%,
-    calc(var(--dsh-composer-card-max-width, 100vw) + 2 * var(--dsh-composer-side-clearance, 16px))
-  );
-  margin-inline: auto;
   pointer-events: none;
 }
-[data-phase="hero"] .dshgb-seat { --dshgb-gap: 8px; }
 
 .dshgb-bar {
-  position: absolute;
-  left: var(--dsh-composer-side-clearance, 16px);
-  /* Leave the card's top-right corner to dsh-cost's whale. */
-  right: calc(var(--dsh-composer-side-clearance, 16px) + 64px);
-  bottom: calc(-1 * var(--dshgb-gap) - 2px);
-  z-index: 20;
+  /* Width comes from the measured composer card: keep padding inside it so the
+     bar's edges land exactly on the card's edges. */
+  box-sizing: border-box;
+  position: fixed;
+  /* Fallback before the first measurement; inline styles take over. */
+  left: 16px;
+  right: 16px;
+  bottom: 96px;
+  z-index: 4;
   display: flex;
   flex-direction: column;
   padding: 7px 10px 7px 8px;
   border: 1px solid var(--dshgb-line);
-  border-radius: 12px;
+  border-radius: 12px 12px 0 0;
   background: var(--dshgb-surface);
   box-shadow: var(--dshgb-shadow);
   color: var(--dshgb-ink);
@@ -68,6 +70,7 @@ body[data-ds-dark-theme] .dshgb-scope {
   pointer-events: auto;
   animation: dshgb-rise 0.16s ease-out;
 }
+.dshgb-bar[data-whale="true"] { padding-right: 64px; }
 @keyframes dshgb-rise {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: none; }

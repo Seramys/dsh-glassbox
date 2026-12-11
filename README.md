@@ -52,6 +52,10 @@ glassbox 把同一件事往前挪了一步——挪到输入框：
 
 草稿变为 `我的电话 【手机号】，key 【API Key】`。之后继续编辑草稿，摘要自动清空，检测重新接管。
 
+卡片与输入框严格同宽、贴在输入框上沿；侧边栏或右侧面板开关、窗口缩放、切换会话时，它跟着输入框实时移动：
+
+![跟随输入框](assets/readme/follow.png)
+
 ## 三步上手
 
 1. 粘贴或输入内容；命中后 250ms 内出现提示卡。
@@ -67,7 +71,7 @@ dsh plugin --profile <profile> add dsh-glassbox
 本地 tarball：
 
 ```bash
-dsh plugin --profile <profile> add ./dsh-glassbox-0.1.1.tgz
+dsh plugin --profile <profile> add ./dsh-glassbox-0.1.2.tgz
 ```
 
 安装后完全重启 DSH（桌面端需从托盘退出）以加载客户端 bundle。设置入口在「账号菜单 → 设置 → 玻璃盒」。

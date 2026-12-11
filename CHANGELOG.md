@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2 — 2026-12-11
+
+- The detection bar is now anchored to the live composer card: exact width match,
+  no seam above the input, and it follows the card when sidebars or the right
+  panel open/close, when the session changes, or when the window resizes.
+- The dock seat no longer occupies a flex item, so dsh-cost's whale and edge
+  light stay flush with the card.
+
+
 ## 0.1.1 — 2026-12-11
 
 - README：顶部新增品牌 hero 图（logo + 主张 + 产品卡），「看效果」换成桌面端/网页端的真实运行截图，与 GitHub 页面保持一致。

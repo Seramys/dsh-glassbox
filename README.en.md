@@ -52,6 +52,10 @@ After one click:
 
 The draft becomes `call me at 【手机号】, key 【API Key】`. Editing the draft afterwards clears the applied summary and detection takes over again.
 
+The card matches the composer's width exactly and sits flush on its top edge; it follows the composer live when a sidebar or the right panel opens, the window resizes, or the session changes:
+
+![Follows the composer](assets/readme/follow.png)
+
 ## Quick start
 
 1. Paste or type content; the card appears within 250ms of a match.
@@ -67,7 +71,7 @@ dsh plugin --profile <profile> add dsh-glassbox
 From a local tarball:
 
 ```bash
-dsh plugin --profile <profile> add ./dsh-glassbox-0.1.1.tgz
+dsh plugin --profile <profile> add ./dsh-glassbox-0.1.2.tgz
 ```
 
 Fully restart DSH afterwards (on desktop, quit from the tray) so the client bundle loads. Settings live under the account menu → Settings → Glassbox.
