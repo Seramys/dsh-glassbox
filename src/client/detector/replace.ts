@@ -15,20 +15,25 @@ export interface Replacement {
   preview: string
 }
 
-/** Placeholder label per category (Global Constraints). */
+/**
+ * Placeholder label per category (Global Constraints). The brackets are part
+ * of the label: `【手机号】` is what the model sees, so a term can never be
+ * confused with the surrounding prose.
+ */
 const PLACEHOLDER_LABEL: Record<Category, string> = {
-  phone: '手机号',
-  idcard: '身份证号',
-  bankcard: '银行卡号',
-  crypto: '加密地址',
-  email: '邮箱',
-  network: '网络地址',
-  identity: '证件号',
-  apikey: 'API Key',
-  secret: '密钥',
-  pem: '私钥',
-  dsn: '连接串',
-  suspicious: '疑似密钥',
+  phone: '【手机号】',
+  idcard: '【身份证号】',
+  bankcard: '【银行卡号】',
+  crypto: '【加密地址】',
+  email: '【邮箱】',
+  network: '【网络地址】',
+  identity: '【证件号】',
+  apikey: '【API Key】',
+  secret: '【密钥】',
+  pem: '【私钥】',
+  dsn: '【连接串】',
+  suspicious: '【疑似密钥】',
+  dictionary: '【自定义】',
 }
 
 /**
@@ -43,6 +48,16 @@ export function buildReplacement(
   hits: readonly Hit[],
   options: ReplaceOptions,
 ): { text: string; replacements: Replacement[] } {
+  // A dictionary hit's placeholder names the term's note when it has one:
+  // 【自定义：公司名】 reads better than a bare 【自定义】.
+  const labelOf = (hit: Hit): string => {
+    if (hit.fromDictionary === true) {
+      return hit.dictionaryNote !== undefined
+        ? `【自定义：${hit.dictionaryNote}】`
+        : '【自定义】'
+    }
+    return PLACEHOLDER_LABEL[hit.category]
+  }
   const byStart = [...hits].sort((a, b) => a.start - b.start || a.end - b.end)
 
   // Hits per category decide whether the category gets numbered at all.
@@ -62,10 +77,10 @@ export function buildReplacement(
   }
 
   const placeholderOf = (hit: Hit): string => {
+    const label = labelOf(hit)
     const n = numbers.get(hit)
-    return n === undefined
-      ? `【${PLACEHOLDER_LABEL[hit.category]}】`
-      : `【${PLACEHOLDER_LABEL[hit.category]}${n}】`
+    // The label ends with `】`; the number slots in before it.
+    return n === undefined ? label : label.slice(0, -1) + `${n}】`
   }
 
   const replacements: Replacement[] = []

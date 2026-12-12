@@ -56,6 +56,18 @@ glassbox 把同一件事往前挪了一步——挪到输入框：
 
 ![跟随输入框](assets/readme/follow.png)
 
+点「回执」看每一项变成了什么——模型收到的就是右列：
+
+![隐私回执](assets/readme/receipt.png)
+
+会话页签里还有一个「隐私」视图，把这个会话的每一次脱敏按时间排开；宿主侧观测到的工具/模型接缝计数也合并在同一页：
+
+![会话隐私视图](assets/readme/privacy.png)
+
+## 自定义词典
+
+公司名、项目代号、内部术语不在通用规则里。设置 → 玻璃盒 → 自定义词典，加一条即可；命中的占位符会带上你的备注（`【自定义：项目代号】`），支持 JSON 导入导出。
+
 ## 三步上手
 
 1. 粘贴或输入内容；命中后 250ms 内出现提示卡。
@@ -71,7 +83,7 @@ dsh plugin --profile <profile> add dsh-glassbox
 本地 tarball：
 
 ```bash
-dsh plugin --profile <profile> add ./dsh-glassbox-0.2.0.tgz
+dsh plugin --profile <profile> add ./dsh-glassbox-0.2.1.tgz
 ```
 
 安装后完全重启 DSH（桌面端需从托盘退出）以加载客户端 bundle。设置入口在「账号菜单 → 设置 → 玻璃盒」。

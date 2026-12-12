@@ -21,6 +21,7 @@ const ALL_CATEGORIES: Record<Category, boolean> = {
   idcard: true,
   bankcard: true,
   crypto: true,
+  dictionary: true,
   email: true,
   network: true,
   identity: true,

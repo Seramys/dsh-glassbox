@@ -34,6 +34,7 @@ export function maskValue(category: Category, value: string): string {
     case 'pem':
     case 'dsn':
     case 'suspicious':
+    case 'dictionary':
       return headEllipsisTail(value, 2, 2)
   }
 }

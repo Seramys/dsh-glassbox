@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { CATEGORY_ORDER } from '../detector/types.ts'
 import type { Translator } from '../kit.ts'
+import { DictionarySection } from './DictionarySection.tsx'
 import type { RecordStore } from '../store/records.ts'
+import type { DictionaryStore } from '../store/dictionary.ts'
 import type { Settings, SettingsStore } from '../store/settings.ts'
 
 /** Detection categories in the fixed order the settings page lists them. */
@@ -11,6 +13,8 @@ const CATEGORIES = CATEGORY_ORDER
 export interface SettingsSectionProps {
   readonly t: Translator
   readonly store: SettingsStore
+  /** The user's custom dictionary; absent hides the manager. */
+  readonly dictionary?: DictionaryStore
   /** Optional records facade; absent disables clearing (nothing to clear). */
   readonly records?: RecordStore & { count?: () => number }
 }
@@ -31,7 +35,7 @@ interface ClearedState {
  * records takes two clicks: the first flips the button into its confirm state,
  * the second clears and reports how many records were removed.
  */
-export function SettingsSection({ t, store, records }: SettingsSectionProps): JSX.Element {
+export function SettingsSection({ t, store, records, dictionary }: SettingsSectionProps): JSX.Element {
   const [settings, setSettings] = useState<Settings>(() => store.get())
   const [confirming, setConfirming] = useState(false)
   const [cleared, setCleared] = useState<ClearedState | null>(null)
@@ -175,6 +179,18 @@ export function SettingsSection({ t, store, records }: SettingsSectionProps): JS
           </span>
         )}
       </div>
+
+      <label className="dshgb-settings-row">
+        <input
+          type="checkbox"
+          aria-label={t('settings.hostObserve')}
+          checked={settings.hostObserve}
+          onChange={(event) => update({ hostObserve: event.target.checked })}
+        />
+        <span>{t('settings.hostObserve')}</span>
+      </label>
+
+      {dictionary !== undefined && <DictionarySection t={t} store={dictionary} />}
 
       <div>
         <span>{t('settings.language')}</span>{' '}

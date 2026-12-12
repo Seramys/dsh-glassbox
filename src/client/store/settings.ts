@@ -9,6 +9,8 @@ export interface Settings {
   numberPlaceholders: boolean
   highEntropy: 'off' | 'hint' | 'check'
   records: 'persist' | 'session' | 'off'
+  /** Ask the host half for seam counts (tool/model traffic); counts only. */
+  hostObserve: boolean
 }
 
 /** localStorage key the settings snapshot lives under. */
@@ -17,11 +19,14 @@ export const SETTINGS_KEY = 'dshgb.settings.v1'
 /** Everything on, placeholder style, persist records. */
 export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
+  /** Host-half seam observation (counts only, never text). */
+  hostObserve: true,
   categories: {
     phone: true,
     idcard: true,
     bankcard: true,
     crypto: true,
+    dictionary: true,
     email: true,
     network: true,
     identity: true,

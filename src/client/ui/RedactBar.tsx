@@ -12,8 +12,10 @@ import {
   type RecordStore,
   type RedactionItemRecord,
 } from '../store/records.ts'
+import type { DictionaryStore } from '../store/dictionary.ts'
 import type { SettingsStore } from '../store/settings.ts'
 import { ItemRow } from './ItemRow.tsx'
+import { ReceiptCard } from './ReceiptCard.tsx'
 import { ensureStyles } from './styles.ts'
 
 /** The clipboard slice the copy-only fallback needs. */
@@ -27,6 +29,10 @@ export interface RedactBarProps extends SessionSlotProps {
   readonly store: SettingsStore
   /** Mode-aware records facade; a session-only in-memory store is used when absent. */
   readonly records?: RecordStore
+  /** Session receipts store; absent hides the privacy view affordances. */
+  readonly receipts?: { append(sessionId: string, items: readonly { category: import('../detector/types.ts').Category; masked: string; placeholder: string; label?: string }[]): import('../store/receipts.ts').Receipt | null; list(sessionId: string): readonly import('../store/receipts.ts').Receipt[] }
+  /** The user's custom dictionary; its entries become scan rules. */
+  readonly dictionary?: DictionaryStore
   /** Clipboard sink for the copy-only fallback (file references present). */
   readonly clipboard?: ClipboardLike
   /** Injectable clock for the session-only fallback record store. */
@@ -73,6 +79,8 @@ interface AppliedState {
   readonly recordId: string
   readonly count: number
   readonly remaining: readonly HitGroup[]
+  /** Whether a receipt was recorded; the "view" link only shows then. */
+  readonly hasReceipt: boolean
 }
 
 
@@ -216,6 +224,8 @@ export function RedactBar(props: RedactBarProps): JSX.Element | null {
   const [applied, setApplied] = useState<AppliedState | null>(null)
   /** A transient translated-key notice (`dock.stale`, `dock.copied`). */
   const [notice, setNotice] = useState<string | null>(null)
+  /** Whether the receipt card is open. */
+  const [receiptOpen, setReceiptOpen] = useState(false)
 
   const latest = useRef<InputStateLike | undefined>(undefined)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -327,6 +337,9 @@ export function RedactBar(props: RedactBarProps): JSX.Element | null {
     const hits = scanDraft(draft, {
       categories: settings.categories,
       highEntropy: settings.highEntropy,
+      ...(props.dictionary !== undefined && props.dictionary.get().length > 0
+        ? { dictionary: props.dictionary.get() }
+        : {}),
     })
     const allGroups = groupHits(hits)
     const nextGroups = allGroups.filter((group) => !ignored.has(groupKey(group)))
@@ -448,6 +461,16 @@ export function RedactBar(props: RedactBarProps): JSX.Element | null {
 
     props.inputActions?.setDraft(text)
     const record = target?.append({ session, via: 'replace', items })
+    const receiptItems = items.map((item) => {
+      const group = selectedGroups.find((candidate) => candidate.category === item.category && candidate.ruleId === item.ruleId)
+      return {
+        category: item.category,
+        masked: item.previews[0] ?? '',
+        placeholder: item.placeholder,
+        ...(group?.label !== undefined ? { label: group.label } : {}),
+      }
+    })
+    const receipt = props.receipts?.append(props.sessionId ?? '', receiptItems) ?? null
     const remaining = groups.filter(
       (group) => !(selection[groupKey(group)] ?? group.defaultChecked),
     )
@@ -457,6 +480,7 @@ export function RedactBar(props: RedactBarProps): JSX.Element | null {
       recordId: record?.id ?? '',
       count: selectedGroups.length,
       remaining,
+      hasReceipt: receipt !== null,
     })
     setNotice(null)
   }
@@ -594,7 +618,7 @@ export function RedactBar(props: RedactBarProps): JSX.Element | null {
                 {hasOccurrences ? t('dock.copy') : t('dock.applyOne')}
               </button>
             )}
-            {(groups.length > 0 || appliedNow) && (
+            {!appliedNow && groups.length > 0 && (
               <button type="button" className="dshgb-btn" onClick={() => setExpanded((v) => !v)}>
                 {expanded ? t('dock.collapse') : t('dock.view')}
               </button>
@@ -608,6 +632,15 @@ export function RedactBar(props: RedactBarProps): JSX.Element | null {
                 {t('dock.dismiss')}
               </button>
             )}
+            {appliedNow && applied.hasReceipt && props.receipts !== undefined && (
+              <button
+                type="button"
+                className="dshgb-btn"
+                onClick={() => setReceiptOpen((v) => !v)}
+              >
+                {receiptOpen ? t('dock.collapse') : t('receipt.view')}
+              </button>
+            )}
             {appliedNow && (
               <button type="button" className="dshgb-btn" onClick={undo} disabled={!undoAvailable}>
                 {t('dock.undo')}
@@ -615,6 +648,15 @@ export function RedactBar(props: RedactBarProps): JSX.Element | null {
             )}
           </div>
         </div>
+        {appliedNow && receiptOpen && props.receipts !== undefined && (
+          <div className="dshgb-body">
+            <ReceiptCard
+              receipts={props.receipts.list(props.sessionId ?? '')}
+              t={t}
+              onClose={() => setReceiptOpen(false)}
+            />
+          </div>
+        )}
         {(hasOccurrences || notice !== null || (expanded && displayGroups.length > 0)) && (
           <div className="dshgb-body">
             {hasOccurrences && <div className="dshgb-hint">{t('dock.chipsHint')}</div>}

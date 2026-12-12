@@ -1,3 +1,4 @@
+import { dictionaryRules as buildDictionaryRules } from './rules/dictionary.ts'
 import { GITLEAKS_AS_RULES } from './gitleaks.ts'
 import { LOCAL_RULES } from './rules/index.ts'
 import type { Category, Confidence, DetectOptions, Hit, HitReason, Rule } from './types.ts'
@@ -71,6 +72,8 @@ function runRule(text: string, rule: Rule): Hit[] {
       ...(rule.anchored === true ? { anchored: true } : {}),
       ...(rule.label !== undefined ? { label: rule.label } : {}),
       reason: inferReason(rule),
+      ...(rule.dictionaryNote !== undefined ? { dictionaryNote: rule.dictionaryNote } : {}),
+      ...(rule.fromDictionary === true ? { fromDictionary: true } : {}),
     })
     // A self-overlap-free rule yields ascending positions, so the first
     // MAX_HITS_PER_CATEGORY hits are the ones the final cap would keep.
@@ -241,8 +244,12 @@ export function scanDraft(text: string, options: DetectOptions): Hit[] {
   const hits: Hit[] = []
   const view = scanView(text)
   const gate = keywordGate(view)
-  for (const rule of RULES) {
-    if (!options.categories[rule.category]) continue
+  const dictionaryRules =
+    options.dictionary !== undefined && options.dictionary.length > 0
+      ? buildDictionaryRules(options.dictionary)
+      : []
+  for (const rule of [...RULES, ...dictionaryRules]) {
+    if (!options.categories[rule.category as Category]) continue
     if (!gate(rule)) continue
     hits.push(...runRule(view, rule))
   }

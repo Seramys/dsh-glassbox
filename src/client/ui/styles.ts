@@ -261,6 +261,151 @@ body[data-ds-dark-theme] .dshgb-bar {
   text-align: center;
 }
 
+/* ---- Privacy view (session tab) ------------------------------------------ */
+.dshgb-privacy-view {
+  padding: 18px 20px;
+  color: var(--dshgb-ink);
+  font-size: 13px;
+  line-height: 1.55;
+  max-width: 760px;
+  margin: 0 auto;
+}
+.dshgb-privacy-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dshgb-privacy-head h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.dshgb-privacy-empty { color: var(--dshgb-muted); }
+.dshgb-privacy-summary { margin: 6px 0 0; color: var(--dshgb-muted); font-size: 12px; }
+.dshgb-privacy-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.dshgb-privacy-timeline {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dshgb-privacy-entry {
+  padding: 10px 12px;
+  border: 1px solid var(--dshgb-line);
+  border-radius: 10px;
+  background: var(--dshgb-surface);
+}
+.dshgb-privacy-time { color: var(--dshgb-muted); font-size: 11px; }
+.dshgb-privacy-via {
+  margin-left: 8px;
+  color: var(--dshgb-muted);
+  font-size: 11px;
+}
+.dshgb-privacy-items { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.dshgb-privacy-items li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dshgb-privacy-cat { font-weight: 600; font-size: 12px; }
+.dshgb-privacy-preview {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  color: var(--dshgb-muted);
+}
+.dshgb-privacy-arrow { color: var(--dshgb-muted); }
+.dshgb-privacy-placeholder { font-size: 12px; font-weight: 600; }
+
+/* ---- Receipt card -------------------------------------------------------- */
+.dshgb-receipt {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--dshgb-line);
+  border-radius: 10px;
+  background: color-mix(in oklch, var(--dshgb-surface) 96%, var(--dshgb-ink));
+}
+.dshgb-receipt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dshgb-receipt-title { font-weight: 600; }
+.dshgb-receipt-note {
+  margin: 4px 0 0;
+  color: var(--dshgb-muted);
+  font-size: 11px;
+}
+.dshgb-receipt-empty { margin: 6px 0 0; color: var(--dshgb-muted); font-size: 12px; }
+.dshgb-receipt-entry { margin-top: 8px; }
+.dshgb-receipt-time { color: var(--dshgb-muted); font-size: 10.5px; margin-bottom: 3px; }
+.dshgb-receipt-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.dshgb-receipt-table td { padding: 2px 4px; }
+.dshgb-receipt-masked {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--dshgb-muted);
+}
+.dshgb-receipt-arrow { color: var(--dshgb-muted); width: 16px; text-align: center; }
+.dshgb-receipt-placeholder { font-weight: 600; }
+.dshgb-receipt-cat {
+  text-align: right;
+  color: color-mix(in oklch, var(--dshgb-muted) 75%, transparent);
+  font-size: 10.5px;
+}
+
+/* ---- Dictionary manager ------------------------------------------------- */
+.dshgb-dictionary { display: flex; flex-direction: column; gap: 8px; }
+.dshgb-dictionary-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 160px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dshgb-dictionary-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+.dshgb-dictionary-list li:hover { background: var(--dshgb-hover); }
+.dshgb-dictionary-value { font-weight: 600; }
+.dshgb-dictionary-cat { color: var(--dshgb-muted); font-size: 11px; }
+.dshgb-dictionary-note {
+  color: color-mix(in oklch, var(--dshgb-muted) 80%, transparent);
+  font-size: 11px;
+}
+.dshgb-dictionary-remove {
+  margin-left: auto;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--dshgb-muted);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+.dshgb-dictionary-remove:hover { background: var(--dshgb-hover); color: var(--dshgb-ink); }
+.dshgb-dictionary-empty { margin: 0; color: var(--dshgb-muted); font-size: 12px; }
+.dshgb-dictionary-add { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.dshgb-dictionary-input, .dshgb-dictionary-note, .dshgb-dictionary-cat-select {
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--dshgb-line);
+  border-radius: 7px;
+  background: var(--dshgb-surface);
+  color: var(--dshgb-ink);
+  font: inherit;
+  font-size: 12px;
+}
+.dshgb-dictionary-input { flex: 1 1 140px; }
+.dshgb-dictionary-note { flex: 1 1 110px; }
+.dshgb-dictionary-cat-select { flex: 0 0 auto; }
+.dshgb-dictionary-error { margin: 0; color: var(--dshgb-accent-ink); font-size: 11.5px; }
+.dshgb-dictionary-io { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.dshgb-dictionary-count { margin-left: auto; color: var(--dshgb-muted); font-size: 11px; }
+
 /* ---- Settings section -------------------------------------------------- */
 .dshgb-settings {
   display: flex;

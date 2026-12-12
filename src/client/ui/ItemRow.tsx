@@ -21,6 +21,7 @@ const REASON_KEY: Record<HitReason, string> = {
   context: 'reason.context',
   entropy: 'reason.entropy',
   shape: 'reason.shape',
+  dictionary: 'reason.dictionary',
 }
 
 /**

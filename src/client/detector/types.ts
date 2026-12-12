@@ -3,6 +3,7 @@ export type Category =
   | 'idcard'
   | 'bankcard'
   | 'crypto'
+  | 'dictionary'
   | 'email'
   | 'network'
   | 'identity'
@@ -33,6 +34,8 @@ export type HitReason =
   | 'entropy'
   /** The value matched a fixed shape (email, IP, MAC, PEM block). */
   | 'shape'
+  /** The value came from the user's own dictionary. */
+  | 'dictionary'
 
 export interface Hit {
   category: Category
@@ -48,11 +51,17 @@ export interface Hit {
   label?: string
   /** Why the rule fired; drives the explanation tooltip. */
   reason?: HitReason
+  /** For dictionary hits: the entry's note, used in the placeholder. */
+  dictionaryNote?: string
+  /** Set on hits produced by the user's dictionary rules. */
+  fromDictionary?: boolean
 }
 
 export interface DetectOptions {
   categories: Record<Category, boolean>
   highEntropy: 'off' | 'hint' | 'check'
+  /** User-declared terms, compiled into rules for this scan. */
+  dictionary?: readonly import('../store/dictionary.ts').DictionaryEntry[]
 }
 
 export interface Rule {
@@ -91,6 +100,10 @@ export interface Rule {
    * rule sets `label`, and so on.
    */
   reason?: HitReason
+  /** For dictionary rules: the entry's note, carried onto the hit. */
+  dictionaryNote?: string
+  /** Set on rules built from the user's dictionary. */
+  fromDictionary?: boolean
   validate?: (value: string) => boolean
   exclude?: (value: string) => boolean
   confidenceFor?: (value: string) => Confidence
@@ -109,6 +122,8 @@ export interface HitGroup {
   label?: string
   /** Why the rule fired; drives the explanation tooltip. */
   reason?: HitReason
+  /** For dictionary hits: the entry's note, used in the placeholder. */
+  dictionaryNote?: string
 }
 
 /** Display order used by the settings page and the record breakdown. */
@@ -117,6 +132,7 @@ export const CATEGORY_ORDER: readonly Category[] = [
   'idcard',
   'bankcard',
   'crypto',
+  'dictionary',
   'email',
   'network',
   'identity',

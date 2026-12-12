@@ -56,6 +56,18 @@ The card matches the composer's width exactly and sits flush on its top edge; it
 
 ![Follows the composer](assets/readme/follow.png)
 
+Click "Receipts" to see what each item became — the right column is what the model received:
+
+![Privacy receipts](assets/readme/receipt.png)
+
+The session's "Privacy" tab lays every redaction of this session on a timeline; host-observed tool/model seam counts are merged into the same page:
+
+![Session privacy view](assets/readme/privacy.png)
+
+## Custom dictionary
+
+Company names, project codenames and internal terms are not in any general rule set. Settings → Glassbox → Custom dictionary adds one; the placeholder carries your note (`【自定义：项目代号】`), and the list imports/exports as JSON.
+
 ## Quick start
 
 1. Paste or type content; the card appears within 250ms of a match.
@@ -71,7 +83,7 @@ dsh plugin --profile <profile> add dsh-glassbox
 From a local tarball:
 
 ```bash
-dsh plugin --profile <profile> add ./dsh-glassbox-0.2.0.tgz
+dsh plugin --profile <profile> add ./dsh-glassbox-0.2.1.tgz
 ```
 
 Fully restart DSH afterwards (on desktop, quit from the tray) so the client bundle loads. Settings live under the account menu → Settings → Glassbox.

@@ -1,6 +1,6 @@
 {
   "name": "dsh-glassbox",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "DSH 的玻璃盒：在输入框上方本地识别手机号、身份证、银行卡、API Key、私钥与连接串，逐项勾选、一键换成占位符、可撤销，记录只留掩码。零网络、不读剪贴板——你看到的就是模型收到的。Glassbox for DeepSeek Harness: visible, item-by-item, undoable redaction at the composer, masked records only.",
   "license": "MIT",
   "author": "Seramys",
@@ -52,7 +52,11 @@
     "assets/readme/detect.png",
     "assets/readme/expanded.png",
     "assets/readme/applied.png",
-    "THIRD-PARTY-NOTICES.md"
+    "THIRD-PARTY-NOTICES.md",
+    "assets/readme/receipt.png",
+    "assets/readme/privacy.png",
+    "assets/readme/dictionary.png",
+    "assets/readme/follow.png"
   ],
   "engines": {
     "dsh": ">=0.2.2-rc.3 <0.3.0",

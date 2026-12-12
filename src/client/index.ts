@@ -2,9 +2,13 @@ import { createElement } from 'react'
 import type { ContextLike, Disposer, SessionSlotProps, Translator } from './kit.ts'
 import { en, NS, zh } from './locale/index.ts'
 import { createRecordStore, type RecordStore } from './store/records.ts'
+import { createDictionaryStore } from './store/dictionary.ts'
+import { createReceiptStore } from './store/receipts.ts'
+import { createSeamClient } from './store/seams.ts'
 import { createSettingsStore } from './store/settings.ts'
 import { RedactBar } from './ui/RedactBar.tsx'
 import { SettingsSection } from './ui/SettingsSection.tsx'
+import { PrivacyView } from './ui/PrivacyView.tsx'
 import { ShieldBadge } from './ui/ShieldBadge.tsx'
 import { ensureStyles, removeStyles } from './ui/styles.ts'
 
@@ -19,6 +23,9 @@ const SETTINGS_SECTION = 'settings.section'
 
 /** The composer toolbar slot just before the send action. */
 const INPUT_RIGHT = 'conversation.input.right'
+
+/** The session's view-tab roster. */
+const CONVERSATION_VIEW = 'conversation.view'
 
 /** localStorage access can throw (sandboxed webviews); degradation is in-memory. */
 function safeLocalStorage(): Storage | null {
@@ -104,6 +111,9 @@ export function apply(ctx: ContextLike): void {
     const storage = safeLocalStorage()
     const store = createSettingsStore(storage)
     const records = createRecordsFacade(store, storage)
+    const dictionary = createDictionaryStore(storage)
+    const receipts = createReceiptStore()
+    const seams = createSeamClient()
     const clipboard = safeClipboard()
     disposers.push(ctx.slots.inject(DOCK, () => ctx.slots.register(
       // Before dsh-cost's zero-height whale seat (order 30): our seat is also
@@ -118,6 +128,8 @@ export function apply(ctx: ContextLike): void {
         t,
         store,
         records,
+        dictionary,
+        receipts,
         ...(clipboard === undefined ? {} : { clipboard }),
       }),
     )))
@@ -127,11 +139,16 @@ export function apply(ctx: ContextLike): void {
       { name: INPUT_RIGHT, id: 'glassbox-badge', order: 20 },
       (props: SessionSlotProps) => createElement(ShieldBadge, { ...props, t, store }),
     )))
+    disposers.push(ctx.slots.inject(CONVERSATION_VIEW, () => ctx.slots.register(
+      // A view tab: `id` is the tab identity, `label` its caption.
+      { name: CONVERSATION_VIEW, id: 'glassbox-privacy', order: 60, label: () => t('privacy.tab') },
+      (props: SessionSlotProps) => createElement(PrivacyView, { ...props, t, records, seams, store }),
+    )))
     disposers.push(ctx.slots.inject(SETTINGS_SECTION, () => ctx.slots.register(
       { name: SETTINGS_SECTION, id: 'glassbox', order: 40, label: () => t('settingsNav'), locale: NS },
       // A slot component must be a component function; createElement here
       // returns the element the host renders, not an element type.
-      () => createElement(SettingsSection, { t, store, records }),
+      () => createElement(SettingsSection, { t, store, records, dictionary }),
     )))
     return () => {
       for (const dispose of disposers) dispose()

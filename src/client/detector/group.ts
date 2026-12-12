@@ -26,6 +26,7 @@ export function groupHits(hits: readonly Hit[]): HitGroup[] {
       defaultChecked: hit.defaultChecked,
       ...(hit.label !== undefined ? { label: hit.label } : {}),
       ...(hit.reason !== undefined ? { reason: hit.reason } : {}),
+      ...(hit.dictionaryNote !== undefined ? { dictionaryNote: hit.dictionaryNote } : {}),
     })
   }
   return [...groups.values()]
