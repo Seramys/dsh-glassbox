@@ -10,7 +10,6 @@
 
 export interface GitleaksRule {
   readonly id: string
-  readonly description: string
   /** Pattern source, without flags. */
   readonly pattern: string
   /** Extra RegExp flags besides g. */
@@ -28,7 +27,6 @@ export interface GitleaksRule {
 export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   {
     id: "gl.1password-secret-key",
-    description: "Uncovered a possible 1Password secret key, potentially compromising access to secrets in vaults.",
     pattern: "\\bA3-[A-Z0-9]{6}-(?:(?:[A-Z0-9]{11})|(?:[A-Z0-9]{6}-[A-Z0-9]{5}))-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}\\b",
     flags: "",
     entropy: 3.8,
@@ -37,7 +35,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.1password-service-account-token",
-    description: "Uncovered a possible 1Password service account token, potentially compromising access to secrets in vaults.",
     pattern: "ops_eyJ[a-zA-Z0-9+/]{250,}={0,3}",
     flags: "",
     entropy: 4,
@@ -46,7 +43,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.adafruit-api-key",
-    description: "Identified a potential Adafruit API Key, which could lead to unauthorized access to Adafruit services and sensitive data exposure.",
     pattern: "[\\w.-]{0,50}?(?:adafruit)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9_-]{32})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["adafruit"],
@@ -54,7 +50,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.adobe-client-id",
-    description: "Detected a pattern that resembles an Adobe OAuth Web Client ID, posing a risk of compromised Adobe integrations and data breaches.",
     pattern: "[\\w.-]{0,50}?(?:adobe)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-f0-9]{32})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 2,
@@ -63,7 +58,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.adobe-client-secret",
-    description: "Discovered a potential Adobe Client Secret, which, if exposed, could allow unauthorized Adobe service access and data manipulation.",
     pattern: "\\b(p8e-[a-z0-9]{32})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 2,
@@ -72,7 +66,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.age-secret-key",
-    description: "Discovered a potential Age encryption tool secret key, risking data decryption and unauthorized access to sensitive information.",
     pattern: "AGE-SECRET-KEY-1[QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L]{58}",
     flags: "",
     keywords: ["age-secret-key-1"],
@@ -80,7 +73,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.airtable-api-key",
-    description: "Uncovered a possible Airtable API Key, potentially compromising database access and leading to data leakage or alteration.",
     pattern: "[\\w.-]{0,50}?(?:airtable)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{17})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["airtable"],
@@ -88,7 +80,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.airtable-personnal-access-token",
-    description: "Uncovered a possible Airtable Personal AccessToken, potentially compromising database access and leading to data leakage or alteration.",
     pattern: "\\b(pat[[:alnum:]]{14}\\.[a-f0-9]{64})\\b",
     flags: "",
     keywords: ["airtable"],
@@ -96,7 +87,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.algolia-api-key",
-    description: "Identified an Algolia API Key, which could result in unauthorized search operations and data exposure on Algolia-managed platforms.",
     pattern: "[\\w.-]{0,50}?(?:algolia)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{32})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["algolia"],
@@ -104,7 +94,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.alibaba-access-key-id",
-    description: "Detected an Alibaba Cloud AccessKey ID, posing a risk of unauthorized cloud resource access and potential data compromise.",
     pattern: "\\b(LTAI[a-z0-9]{20})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 2,
@@ -113,7 +102,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.alibaba-secret-key",
-    description: "Discovered a potential Alibaba Cloud Secret Key, potentially allowing unauthorized operations and data access within Alibaba Cloud.",
     pattern: "[\\w.-]{0,50}?(?:alibaba)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{30})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 2,
@@ -122,7 +110,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.anthropic-admin-api-key",
-    description: "Detected an Anthropic Admin API Key, risking unauthorized access to administrative functions and sensitive AI model configurations.",
     pattern: "\\b(sk-ant-admin01-[a-zA-Z0-9_\\-]{93}AA)(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     keywords: ["sk-ant-admin01"],
@@ -130,7 +117,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.anthropic-api-key",
-    description: "Identified an Anthropic API Key, which may compromise AI assistant integrations and expose sensitive data to unauthorized access.",
     pattern: "\\b(sk-ant-api03-[a-zA-Z0-9_\\-]{93}AA)(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     keywords: ["sk-ant-api03"],
@@ -138,7 +124,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.artifactory-api-key",
-    description: "Detected an Artifactory api key, posing a risk unauthorized access to the central repository.",
     pattern: "\\bAKCp[A-Za-z0-9]{69}\\b",
     flags: "",
     entropy: 4.5,
@@ -147,7 +132,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.artifactory-reference-token",
-    description: "Detected an Artifactory reference token, posing a risk of impersonation and unauthorized access to the central repository.",
     pattern: "\\bcmVmd[A-Za-z0-9]{59}\\b",
     flags: "",
     entropy: 4.5,
@@ -156,7 +140,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.asana-client-id",
-    description: "Discovered a potential Asana Client ID, risking unauthorized access to Asana projects and sensitive task information.",
     pattern: "[\\w.-]{0,50}?(?:asana)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([0-9]{16})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["asana"],
@@ -164,7 +147,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.asana-client-secret",
-    description: "Identified an Asana Client Secret, which could lead to compromised project management integrity and unauthorized access.",
     pattern: "[\\w.-]{0,50}?(?:asana)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{32})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["asana"],
@@ -172,7 +154,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.atlassian-api-token",
-    description: "Detected an Atlassian API token, posing a threat to project management and collaboration tool security and data confidentiality.",
     pattern: "[\\w.-]{0,50}?(?:(?:ATLASSIAN|[Aa]tlassian)|(?:CONFLUENCE|[Cc]onfluence)|(?:JIRA|[Jj]ira))(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{20}[a-f0-9]{4})(?:[\\x60'\"\\s;]|\\\\[nr]|$)|\\b(ATATT3[A-Za-z0-9_\\-=]{186})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 3.5,
@@ -181,7 +162,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.authress-service-client-access-key",
-    description: "Uncovered a possible Authress Service Client Access Key, which may compromise access control services and sensitive data.",
     pattern: "\\b((?:sc|ext|scauth|authress)_[a-z0-9]{5,30}\\.[a-z0-9]{4,6}\\.(?:acc)[_-][a-z0-9-]{10,32}\\.[a-z0-9+/_=-]{30,120})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 2,
@@ -190,7 +170,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.aws-access-token",
-    description: "Identified a pattern that may indicate AWS credentials, risking unauthorized cloud resource access and data breaches on AWS platforms.",
     pattern: "\\b((?:A3T[A-Z0-9]|AKIA|ASIA|ABIA|ACCA)[A-Z2-7]{16})\\b",
     flags: "",
     entropy: 3,
@@ -199,7 +178,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.aws-amazon-bedrock-api-key-long-lived",
-    description: "Identified a pattern that may indicate long-lived Amazon Bedrock API keys, risking unauthorized Amazon Bedrock usage",
     pattern: "\\b(ABSK[A-Za-z0-9+/]{109,269}={0,2})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 3,
@@ -208,7 +186,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.aws-amazon-bedrock-api-key-short-lived",
-    description: "Identified a pattern that may indicate short-lived Amazon Bedrock API keys, risking unauthorized Amazon Bedrock usage",
     pattern: "bedrock-api-key-YmVkcm9jay5hbWF6b25hd3MuY29t",
     flags: "",
     entropy: 3,
@@ -217,7 +194,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.azure-ad-client-secret",
-    description: "Azure AD Client Secret",
     pattern: "(?:^|[\\\\'\"\\x60\\s>=:(,)])([a-zA-Z0-9_~.]{3}\\dQ~[a-zA-Z0-9_~.-]{31,34})(?:$|[\\\\'\"\\x60\\s<),])",
     flags: "",
     entropy: 3,
@@ -226,7 +202,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.beamer-api-token",
-    description: "Detected a Beamer API token, potentially compromising content management and exposing sensitive notifications and updates.",
     pattern: "[\\w.-]{0,50}?(?:beamer)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}(b_[a-z0-9=_\\-]{44})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["beamer"],
@@ -234,7 +209,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.bitbucket-client-id",
-    description: "Discovered a potential Bitbucket Client ID, risking unauthorized repository access and potential codebase exposure.",
     pattern: "[\\w.-]{0,50}?(?:bitbucket)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{32})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["bitbucket"],
@@ -242,7 +216,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.bitbucket-client-secret",
-    description: "Discovered a potential Bitbucket Client Secret, posing a risk of compromised code repositories and unauthorized access.",
     pattern: "[\\w.-]{0,50}?(?:bitbucket)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9=_\\-]{64})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["bitbucket"],
@@ -250,7 +223,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.bittrex-access-key",
-    description: "Identified a Bittrex Access Key, which could lead to unauthorized access to cryptocurrency trading accounts and financial loss.",
     pattern: "[\\w.-]{0,50}?(?:bittrex)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{32})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["bittrex"],
@@ -258,7 +230,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.bittrex-secret-key",
-    description: "Detected a Bittrex Secret Key, potentially compromising cryptocurrency transactions and financial security.",
     pattern: "[\\w.-]{0,50}?(?:bittrex)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{32})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["bittrex"],
@@ -266,7 +237,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.cisco-meraki-api-key",
-    description: "Cisco Meraki is a cloud-managed IT solution that provides networking, security, and device management through an easy-to-use interface.",
     pattern: "[\\w.-]{0,50}?(?:[\\w.-]{0,50}?(?:(?:[Mm]eraki|MERAKI))(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3})(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([0-9a-f]{40})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 3,
@@ -275,7 +245,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.clickhouse-cloud-api-secret-key",
-    description: "Identified a pattern that may indicate clickhouse cloud API secret key, risking unauthorized clickhouse cloud api access and data breaches on ClickHouse Cloud platforms.",
     pattern: "\\b(4b1d[A-Za-z0-9]{38})\\b",
     flags: "",
     entropy: 3,
@@ -284,7 +253,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.clojars-api-token",
-    description: "Uncovered a possible Clojars API token, risking unauthorized access to Clojure libraries and potential code manipulation.",
     pattern: "CLOJARS_[a-z0-9]{60}",
     flags: "i",
     entropy: 2,
@@ -293,7 +261,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.cloudflare-api-key",
-    description: "Detected a Cloudflare API Key, potentially compromising cloud application deployments and operational security.",
     pattern: "[\\w.-]{0,50}?(?:cloudflare)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9_-]{40})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 2,
@@ -302,7 +269,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.cloudflare-global-api-key",
-    description: "Detected a Cloudflare Global API Key, potentially compromising cloud application deployments and operational security.",
     pattern: "[\\w.-]{0,50}?(?:cloudflare)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-f0-9]{37})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 2,
@@ -311,7 +277,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.cloudflare-origin-ca-key",
-    description: "Detected a Cloudflare Origin CA Key, potentially compromising cloud application deployments and operational security.",
     pattern: "\\b(v1\\.0-[a-f0-9]{24}-[a-f0-9]{146})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 2,
@@ -320,7 +285,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.codecov-access-token",
-    description: "Found a pattern resembling a Codecov Access Token, posing a risk of unauthorized access to code coverage reports and sensitive data.",
     pattern: "[\\w.-]{0,50}?(?:codecov)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{32})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["codecov"],
@@ -328,7 +292,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.cohere-api-token",
-    description: "Identified a Cohere Token, posing a risk of unauthorized access to AI services and data manipulation.",
     pattern: "[\\w.-]{0,50}?(?:[\\w.-]{0,50}?(?:cohere|CO_API_KEY)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3})(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-zA-Z0-9]{40})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 4,
@@ -337,7 +300,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.coinbase-access-token",
-    description: "Detected a Coinbase Access Token, posing a risk of unauthorized access to cryptocurrency accounts and financial transactions.",
     pattern: "[\\w.-]{0,50}?(?:coinbase)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9_-]{64})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["coinbase"],
@@ -345,7 +307,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.confluent-access-token",
-    description: "Identified a Confluent Access Token, which could compromise access to streaming data platforms and sensitive data flow.",
     pattern: "[\\w.-]{0,50}?(?:confluent)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{16})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["confluent"],
@@ -353,7 +314,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.confluent-secret-key",
-    description: "Found a Confluent Secret Key, potentially risking unauthorized operations and data access within Confluent services.",
     pattern: "[\\w.-]{0,50}?(?:confluent)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{64})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["confluent"],
@@ -361,7 +321,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.contentful-delivery-api-token",
-    description: "Discovered a Contentful delivery API token, posing a risk to content management systems and data integrity.",
     pattern: "[\\w.-]{0,50}?(?:contentful)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9=_\\-]{43})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["contentful"],
@@ -369,7 +328,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.curl-auth-header",
-    description: "Discovered a potential authorization token provided in a curl command header, which could compromise the curl accessed resource.",
     pattern: "\\bcurl\\b(?:.*?|.*?(?:[\\r\\n]{1,2}.*?){1,5})[ \\t\\n\\r](?:-H|--header)(?:=|[ \\t]{0,5})(?:\"(?:Authorization:[ \\t]{0,5}(?:Basic[ \\t]([a-z0-9+/]{8,}={0,3})|(?:Bearer|(?:Api-)?Token)[ \\t]([\\w=~@.+/-]{8,})|([\\w=~@.+/-]{8,}))|(?:(?:X-(?:[a-z]+-)?)?(?:Api-?)?(?:Key|Token)):[ \\t]{0,5}([\\w=~@.+/-]{8,}))\"|'(?:Authorization:[ \\t]{0,5}(?:Basic[ \\t]([a-z0-9+/]{8,}={0,3})|(?:Bearer|(?:Api-)?Token)[ \\t]([\\w=~@.+/-]{8,})|([\\w=~@.+/-]{8,}))|(?:(?:X-(?:[a-z]+-)?)?(?:Api-?)?(?:Key|Token)):[ \\t]{0,5}([\\w=~@.+/-]{8,}))')(?:\\B|\\s|$)",
     flags: "i",
     entropy: 2.75,
@@ -378,7 +336,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.curl-auth-user",
-    description: "Discovered a potential basic authorization token provided in a curl command, which could compromise the curl accessed resource.",
     pattern: "\\bcurl\\b(?:.*|.*(?:[\\r\\n]{1,2}.*){1,5})[ \\t\\n\\r](?:-u|--user)(?:=|[ \\t]{0,5})(\"(:[^\"]{3,}|[^:\"]{3,}:|[^:\"]{3,}:[^\"]{3,})\"|'([^:']{3,}:[^']{3,})'|((?:\"[^\"]{3,}\"|'[^']{3,}'|[\\w$@.-]+):(?:\"[^\"]{3,}\"|'[^']{3,}'|[\\w${}@.-]+)))(?:\\s|$)",
     flags: "",
     entropy: 2,
@@ -387,7 +344,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.databricks-api-token",
-    description: "Uncovered a Databricks API token, which may compromise big data analytics platforms and sensitive data processing.",
     pattern: "\\b(dapi[a-f0-9]{32}(?:-\\d)?)(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 3,
@@ -396,7 +352,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.datadog-access-token",
-    description: "Detected a Datadog Access Token, potentially risking monitoring and analytics data exposure and manipulation.",
     pattern: "[\\w.-]{0,50}?(?:datadog)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{40})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["datadog"],
@@ -404,7 +359,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.defined-networking-api-token",
-    description: "Identified a Defined Networking API token, which could lead to unauthorized network operations and data breaches.",
     pattern: "[\\w.-]{0,50}?(?:dnkey)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}(dnkey-[a-z0-9=_\\-]{26}-[a-z0-9=_\\-]{52})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["dnkey"],
@@ -412,7 +366,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.digitalocean-access-token",
-    description: "Found a DigitalOcean OAuth Access Token, risking unauthorized cloud resource access and data compromise.",
     pattern: "\\b(doo_v1_[a-f0-9]{64})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 3,
@@ -421,7 +374,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.digitalocean-pat",
-    description: "Discovered a DigitalOcean Personal Access Token, posing a threat to cloud infrastructure security and data privacy.",
     pattern: "\\b(dop_v1_[a-f0-9]{64})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 3,
@@ -430,7 +382,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.digitalocean-refresh-token",
-    description: "Uncovered a DigitalOcean OAuth Refresh Token, which could allow prolonged unauthorized access and resource manipulation.",
     pattern: "\\b(dor_v1_[a-f0-9]{64})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["dor_v1_"],
@@ -438,7 +389,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.discord-api-token",
-    description: "Detected a Discord API key, potentially compromising communication channels and user data privacy on Discord.",
     pattern: "[\\w.-]{0,50}?(?:discord)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-f0-9]{64})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["discord"],
@@ -446,7 +396,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.discord-client-id",
-    description: "Identified a Discord client ID, which may lead to unauthorized integrations and data exposure in Discord applications.",
     pattern: "[\\w.-]{0,50}?(?:discord)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([0-9]{18})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 2,
@@ -455,7 +404,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.discord-client-secret",
-    description: "Discovered a potential Discord client secret, risking compromised Discord bot integrations and data leaks.",
     pattern: "[\\w.-]{0,50}?(?:discord)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9=_\\-]{32})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 2,
@@ -464,7 +412,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.doppler-api-token",
-    description: "Discovered a Doppler API token, posing a risk to environment and secrets management security.",
     pattern: "dp\\.pt\\.[a-z0-9]{43}",
     flags: "i",
     entropy: 2,
@@ -473,7 +420,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.droneci-access-token",
-    description: "Detected a Droneci Access Token, potentially compromising continuous integration and deployment workflows.",
     pattern: "[\\w.-]{0,50}?(?:droneci)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{32})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["droneci"],
@@ -481,7 +427,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.dropbox-api-token",
-    description: "Identified a Dropbox API secret, which could lead to unauthorized file access and data breaches in Dropbox storage.",
     pattern: "[\\w.-]{0,50}?(?:dropbox)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{15})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["dropbox"],
@@ -489,7 +434,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.dropbox-long-lived-api-token",
-    description: "Found a Dropbox long-lived API token, risking prolonged unauthorized access to cloud storage and sensitive data.",
     pattern: "[\\w.-]{0,50}?(?:dropbox)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{11}(AAAAAAAAAA)[a-z0-9\\-_=]{43})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["dropbox"],
@@ -497,7 +441,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.dropbox-short-lived-api-token",
-    description: "Discovered a Dropbox short-lived API token, posing a risk of temporary but potentially harmful data access and manipulation.",
     pattern: "[\\w.-]{0,50}?(?:dropbox)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}(sl\\.[a-z0-9\\-=_]{135})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["dropbox"],
@@ -505,7 +448,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.duffel-api-token",
-    description: "Uncovered a Duffel API token, which may compromise travel platform integrations and sensitive customer data.",
     pattern: "duffel_(?:test|live)_[a-z0-9_\\-=]{43}",
     flags: "i",
     entropy: 2,
@@ -514,7 +456,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.dynatrace-api-token",
-    description: "Detected a Dynatrace API token, potentially risking application performance monitoring and data exposure.",
     pattern: "dt0c01\\.[a-z0-9]{24}\\.[a-z0-9]{64}",
     flags: "i",
     entropy: 4,
@@ -523,7 +464,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.easypost-api-token",
-    description: "Identified an EasyPost API token, which could lead to unauthorized postal and shipment service access and data exposure.",
     pattern: "\\bEZAK[a-z0-9]{54}\\b",
     flags: "i",
     entropy: 2,
@@ -532,7 +472,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.easypost-test-api-token",
-    description: "Detected an EasyPost test API token, risking exposure of test environments and potentially sensitive shipment data.",
     pattern: "\\bEZTK[a-z0-9]{54}\\b",
     flags: "i",
     entropy: 2,
@@ -541,7 +480,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.etsy-access-token",
-    description: "Found an Etsy Access Token, potentially compromising Etsy shop management and customer data.",
     pattern: "[\\w.-]{0,50}?(?:(?:ETSY|[Ee]tsy))(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{24})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 3,
@@ -550,7 +488,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.facebook-access-token",
-    description: "Discovered a Facebook Access Token, posing a risk of unauthorized access to Facebook accounts and personal data exposure.",
     pattern: "\\b(\\d{15,16}(\\||%)[0-9a-z\\-_]{27,40})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 3,
@@ -559,7 +496,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.facebook-page-access-token",
-    description: "Discovered a Facebook Page Access Token, posing a risk of unauthorized access to Facebook accounts and personal data exposure.",
     pattern: "\\b(EAA[MC][a-z0-9]{100,})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 4,
@@ -568,7 +504,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.facebook-secret",
-    description: "Discovered a Facebook Application secret, posing a risk of unauthorized access to Facebook accounts and personal data exposure.",
     pattern: "[\\w.-]{0,50}?(?:facebook)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-f0-9]{32})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 3,
@@ -577,7 +512,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.fastly-api-token",
-    description: "Uncovered a Fastly API key, which may compromise CDN and edge cloud services, leading to content delivery and security issues.",
     pattern: "[\\w.-]{0,50}?(?:fastly)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9=_\\-]{32})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["fastly"],
@@ -585,7 +519,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.finicity-api-token",
-    description: "Detected a Finicity API token, potentially risking financial data access and unauthorized financial operations.",
     pattern: "[\\w.-]{0,50}?(?:finicity)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-f0-9]{32})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["finicity"],
@@ -593,7 +526,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.finicity-client-secret",
-    description: "Identified a Finicity Client Secret, which could lead to compromised financial service integrations and data breaches.",
     pattern: "[\\w.-]{0,50}?(?:finicity)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{20})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["finicity"],
@@ -601,7 +533,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.finnhub-access-token",
-    description: "Found a Finnhub Access Token, risking unauthorized access to financial market data and analytics.",
     pattern: "[\\w.-]{0,50}?(?:finnhub)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{20})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["finnhub"],
@@ -609,7 +540,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.flickr-access-token",
-    description: "Discovered a Flickr Access Token, posing a risk of unauthorized photo management and potential data leakage.",
     pattern: "[\\w.-]{0,50}?(?:flickr)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{32})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["flickr"],
@@ -617,7 +547,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.flutterwave-encryption-key",
-    description: "Uncovered a Flutterwave Encryption Key, which may compromise payment processing and sensitive financial information.",
     pattern: "FLWSECK_TEST-[a-h0-9]{12}",
     flags: "i",
     entropy: 2,
@@ -626,7 +555,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.flutterwave-public-key",
-    description: "Detected a Finicity Public Key, potentially exposing public cryptographic operations and integrations.",
     pattern: "FLWPUBK_TEST-[a-h0-9]{32}-X",
     flags: "i",
     entropy: 2,
@@ -635,7 +563,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.flutterwave-secret-key",
-    description: "Identified a Flutterwave Secret Key, risking unauthorized financial transactions and data breaches.",
     pattern: "FLWSECK_TEST-[a-h0-9]{32}-X",
     flags: "i",
     entropy: 2,
@@ -644,7 +571,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.flyio-access-token",
-    description: "Uncovered a Fly.io API key",
     pattern: "\\b((?:fo1_[\\w-]{43}|fm1[ar]_[a-zA-Z0-9+\\/]{100,}={0,3}|fm2_[a-zA-Z0-9+\\/]{100,}={0,3}))(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 4,
@@ -653,7 +579,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.frameio-api-token",
-    description: "Found a Frame.io API token, potentially compromising video collaboration and project management.",
     pattern: "fio-u-[a-z0-9\\-_=]{64}",
     flags: "i",
     keywords: ["fio-u-"],
@@ -661,7 +586,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.freshbooks-access-token",
-    description: "Discovered a Freshbooks Access Token, posing a risk to accounting software access and sensitive financial data exposure.",
     pattern: "[\\w.-]{0,50}?(?:freshbooks)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{64})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["freshbooks"],
@@ -669,7 +593,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.gcp-api-key",
-    description: "Uncovered a GCP API key, which could lead to unauthorized access to Google Cloud services and data breaches.",
     pattern: "\\b(AIza[\\w-]{35})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 4,
@@ -678,7 +601,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.generic-api-key",
-    description: "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
     pattern: "[\\w.-]{0,50}?(?:access|auth|(?:[Aa]pi|API)|credential|creds|key|passw(?:or)?d|secret|token)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([\\w.=-]{10,150}|[a-z0-9][a-z0-9+/]{11,}={0,3})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 3.5,
@@ -687,7 +609,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.github-app-token",
-    description: "Identified a GitHub App Token, which may compromise GitHub application integrations and source code security.",
     pattern: "(?:ghu|ghs)_[0-9a-zA-Z]{36}",
     flags: "",
     entropy: 3,
@@ -696,7 +617,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.github-fine-grained-pat",
-    description: "Found a GitHub Fine-Grained Personal Access Token, risking unauthorized repository access and code manipulation.",
     pattern: "github_pat_\\w{82}",
     flags: "",
     entropy: 3,
@@ -705,7 +625,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.github-oauth",
-    description: "Discovered a GitHub OAuth Access Token, posing a risk of compromised GitHub account integrations and data leaks.",
     pattern: "gho_[0-9a-zA-Z]{36}",
     flags: "",
     entropy: 3,
@@ -714,7 +633,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.github-pat",
-    description: "Uncovered a GitHub Personal Access Token, potentially leading to unauthorized repository access and sensitive content exposure.",
     pattern: "ghp_[0-9a-zA-Z]{36}",
     flags: "",
     entropy: 3,
@@ -723,7 +641,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.github-refresh-token",
-    description: "Detected a GitHub Refresh Token, which could allow prolonged unauthorized access to GitHub services.",
     pattern: "ghr_[0-9a-zA-Z]{36}",
     flags: "",
     entropy: 3,
@@ -732,7 +649,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.gitlab-cicd-job-token",
-    description: "Identified a GitLab CI/CD Job Token, potential access to projects and some APIs on behalf of a user while the CI job is running.",
     pattern: "glcbt-[0-9a-zA-Z]{1,5}_[0-9a-zA-Z_-]{20}",
     flags: "",
     entropy: 3,
@@ -741,7 +657,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.gitlab-deploy-token",
-    description: "Identified a GitLab Deploy Token, risking access to repositories, packages and containers with write access.",
     pattern: "gldt-[0-9a-zA-Z_\\-]{20}",
     flags: "",
     entropy: 3,
@@ -750,7 +665,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.gitlab-feature-flag-client-token",
-    description: "Identified a GitLab feature flag client token, risks exposing user lists and features flags used by an application.",
     pattern: "glffct-[0-9a-zA-Z_\\-]{20}",
     flags: "",
     entropy: 3,
@@ -759,7 +673,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.gitlab-feed-token",
-    description: "Identified a GitLab feed token, risking exposure of user data.",
     pattern: "glft-[0-9a-zA-Z_\\-]{20}",
     flags: "",
     entropy: 3,
@@ -768,7 +681,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.gitlab-incoming-mail-token",
-    description: "Identified a GitLab incoming mail token, risking manipulation of data sent by mail.",
     pattern: "glimt-[0-9a-zA-Z_\\-]{25}",
     flags: "",
     entropy: 3,
@@ -777,7 +689,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.gitlab-kubernetes-agent-token",
-    description: "Identified a GitLab Kubernetes Agent token, risking access to repos and registry of projects connected via agent.",
     pattern: "glagent-[0-9a-zA-Z_\\-]{50}",
     flags: "",
     entropy: 3,
@@ -786,7 +697,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.gitlab-oauth-app-secret",
-    description: "Identified a GitLab OIDC Application Secret, risking access to apps using GitLab as authentication provider.",
     pattern: "gloas-[0-9a-zA-Z_\\-]{64}",
     flags: "",
     entropy: 3,
@@ -795,7 +705,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.gitlab-pat",
-    description: "Identified a GitLab Personal Access Token, risking unauthorized access to GitLab repositories and codebase exposure.",
     pattern: "glpat-[\\w-]{20}",
     flags: "",
     entropy: 3,
@@ -804,7 +713,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.gitlab-pat-routable",
-    description: "Identified a GitLab Personal Access Token (routable), risking unauthorized access to GitLab repositories and codebase exposure.",
     pattern: "\\bglpat-[0-9a-zA-Z_-]{27,300}\\.[0-9a-z]{2}[0-9a-z]{7}\\b",
     flags: "",
     entropy: 4,
@@ -813,7 +721,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.gitlab-ptt",
-    description: "Found a GitLab Pipeline Trigger Token, potentially compromising continuous integration workflows and project security.",
     pattern: "glptt-[0-9a-f]{40}",
     flags: "",
     entropy: 3,
@@ -822,7 +729,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.gitlab-rrt",
-    description: "Discovered a GitLab Runner Registration Token, posing a risk to CI/CD pipeline integrity and unauthorized access.",
     pattern: "GR1348941[\\w-]{20}",
     flags: "",
     entropy: 3,
@@ -831,7 +737,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.gitlab-runner-authentication-token",
-    description: "Discovered a GitLab Runner Authentication Token, posing a risk to CI/CD pipeline integrity and unauthorized access.",
     pattern: "glrt-[0-9a-zA-Z_\\-]{20}",
     flags: "",
     entropy: 3,
@@ -840,7 +745,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.gitlab-runner-authentication-token-routable",
-    description: "Discovered a GitLab Runner Authentication Token (Routable), posing a risk to CI/CD pipeline integrity and unauthorized access.",
     pattern: "\\bglrt-t\\d_[0-9a-zA-Z_\\-]{27,300}\\.[0-9a-z]{2}[0-9a-z]{7}\\b",
     flags: "",
     entropy: 4,
@@ -849,7 +753,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.gitlab-scim-token",
-    description: "Discovered a GitLab SCIM Token, posing a risk to unauthorized access for a organization or instance.",
     pattern: "glsoat-[0-9a-zA-Z_\\-]{20}",
     flags: "",
     entropy: 3,
@@ -858,7 +761,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.gitlab-session-cookie",
-    description: "Discovered a GitLab Session Cookie, posing a risk to unauthorized access to a user account.",
     pattern: "_gitlab_session=[0-9a-z]{32}",
     flags: "",
     entropy: 3,
@@ -867,7 +769,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.gitter-access-token",
-    description: "Uncovered a Gitter Access Token, which may lead to unauthorized access to chat and communication services.",
     pattern: "[\\w.-]{0,50}?(?:gitter)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9_-]{40})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["gitter"],
@@ -875,7 +776,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.gocardless-api-token",
-    description: "Detected a GoCardless API token, potentially risking unauthorized direct debit payment operations and financial data exposure.",
     pattern: "[\\w.-]{0,50}?(?:gocardless)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}(live_[a-z0-9\\-_=]{40})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["live_","gocardless"],
@@ -883,7 +783,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.grafana-api-key",
-    description: "Identified a Grafana API key, which could compromise monitoring dashboards and sensitive data analytics.",
     pattern: "\\b(eyJrIjoi[A-Za-z0-9]{70,400}={0,3})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 3,
@@ -892,7 +791,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.grafana-cloud-api-token",
-    description: "Found a Grafana cloud API token, risking unauthorized access to cloud-based monitoring services and data exposure.",
     pattern: "\\b(glc_[A-Za-z0-9+/]{32,400}={0,3})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 3,
@@ -901,7 +799,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.grafana-service-account-token",
-    description: "Discovered a Grafana service account token, posing a risk of compromised monitoring services and data integrity.",
     pattern: "\\b(glsa_[A-Za-z0-9]{32}_[A-Fa-f0-9]{8})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 3,
@@ -910,7 +807,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.harness-api-key",
-    description: "Identified a Harness Access Token (PAT or SAT), risking unauthorized access to a Harness account.",
     pattern: "(?:pat|sat)\\.[a-zA-Z0-9_-]{22}\\.[a-zA-Z0-9]{24}\\.[a-zA-Z0-9]{20}",
     flags: "",
     keywords: ["pat.","sat."],
@@ -918,7 +814,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.hashicorp-tf-api-token",
-    description: "Uncovered a HashiCorp Terraform user/org API token, which may lead to unauthorized infrastructure management and security breaches.",
     pattern: "[a-z0-9]{14}\\.(?:atlasv1)\\.[a-z0-9\\-_=]{60,70}",
     flags: "i",
     entropy: 3.5,
@@ -927,7 +822,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.heroku-api-key",
-    description: "Detected a Heroku API Key, potentially compromising cloud application deployments and operational security.",
     pattern: "[\\w.-]{0,50}?(?:heroku)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["heroku"],
@@ -935,7 +829,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.heroku-api-key-v2",
-    description: "Detected a Heroku API Key, potentially compromising cloud application deployments and operational security.",
     pattern: "\\b((HRKU-AA[0-9a-zA-Z_-]{58}))(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 4,
@@ -944,7 +837,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.hubspot-api-key",
-    description: "Found a HubSpot API Token, posing a risk to CRM data integrity and unauthorized marketing operations.",
     pattern: "[\\w.-]{0,50}?(?:hubspot)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["hubspot"],
@@ -952,7 +844,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.huggingface-access-token",
-    description: "Discovered a Hugging Face Access token, which could lead to unauthorized access to AI models and sensitive data.",
     pattern: "\\b(hf_(?:[a-z]{34}))(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 2,
@@ -961,7 +852,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.huggingface-organization-api-token",
-    description: "Uncovered a Hugging Face Organization API token, potentially compromising AI organization accounts and associated data.",
     pattern: "\\b(api_org_(?:[a-z]{34}))(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 2,
@@ -970,7 +860,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.infracost-api-token",
-    description: "Detected an Infracost API Token, risking unauthorized access to cloud cost estimation tools and financial data.",
     pattern: "\\b(ico-[a-zA-Z0-9]{32})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 3,
@@ -979,7 +868,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.intercom-api-key",
-    description: "Identified an Intercom API Token, which could compromise customer communication channels and data privacy.",
     pattern: "[\\w.-]{0,50}?(?:intercom)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9=_\\-]{60})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["intercom"],
@@ -987,7 +875,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.intra42-client-secret",
-    description: "Found a Intra42 client secret, which could lead to unauthorized access to the 42School API and sensitive data.",
     pattern: "\\b(s-s4t2(?:ud|af)-[abcdef0123456789]{64})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 3,
@@ -996,7 +883,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.jfrog-api-key",
-    description: "Found a JFrog API Key, posing a risk of unauthorized access to software artifact repositories and build pipelines.",
     pattern: "[\\w.-]{0,50}?(?:jfrog|artifactory|bintray|xray)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{73})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["jfrog","artifactory","bintray","xray"],
@@ -1004,7 +890,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.jfrog-identity-token",
-    description: "Discovered a JFrog Identity Token, potentially compromising access to JFrog services and sensitive software artifacts.",
     pattern: "[\\w.-]{0,50}?(?:jfrog|artifactory|bintray|xray)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{64})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["jfrog","artifactory","bintray","xray"],
@@ -1012,7 +897,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.jwt",
-    description: "Uncovered a JSON Web Token, which may lead to unauthorized access to web applications and sensitive user data.",
     pattern: "\\b(ey[a-zA-Z0-9]{17,}\\.ey[a-zA-Z0-9\\/\\\\_-]{17,}\\.(?:[a-zA-Z0-9\\/\\\\_-]{10,}={0,2})?)(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 3,
@@ -1021,7 +905,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.jwt-base64",
-    description: "Detected a Base64-encoded JSON Web Token, posing a risk of exposing encoded authentication and data exchange information.",
     pattern: "\\bZXlK(?:(?<alg>aGJHY2lPaU)|(?<apu>aGNIVWlPaU)|(?<apv>aGNIWWlPaU)|(?<aud>aGRXUWlPaU)|(?<b64>aU5qUWlP)|(?<crit>amNtbDBJanBi)|(?<cty>amRIa2lPaU)|(?<epk>bGNHc2lPbn)|(?<enc>bGJtTWlPaU)|(?<jku>cWEzVWlPaU)|(?<jwk>cWQyc2lPb)|(?<iss>cGMzTWlPaU)|(?<iv>cGRpSTZJ)|(?<kid>cmFXUWlP)|(?<key_ops>clpYbGZiM0J6SWpwY)|(?<kty>cmRIa2lPaUp)|(?<nonce>dWIyNWpaU0k2)|(?<p2c>d01tTWlP)|(?<p2s>d01uTWlPaU)|(?<ppt>d2NIUWlPaU)|(?<sub>emRXSWlPaU)|(?<svt>emRuUWlP)|(?<tag>MFlXY2lPaU)|(?<typ>MGVYQWlPaUp)|(?<url>MWNtd2l)|(?<use>MWMyVWlPaUp)|(?<ver>MlpYSWlPaU)|(?<version>MlpYSnphVzl1SWpv)|(?<x>NElqb2)|(?<x5c>NE5XTWlP)|(?<x5t>NE5YUWlPaU)|(?<x5ts256>NE5YUWpVekkxTmlJNkl)|(?<x5u>NE5YVWlPaU)|(?<zip>NmFYQWlPaU))[a-zA-Z0-9\\/\\\\_+\\-\\r\\n]{40,}={0,2}",
     flags: "",
     entropy: 2,
@@ -1030,7 +913,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.kraken-access-token",
-    description: "Identified a Kraken Access Token, potentially compromising cryptocurrency trading accounts and financial security.",
     pattern: "[\\w.-]{0,50}?(?:kraken)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9\\/=_\\+\\-]{80,90})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["kraken"],
@@ -1038,7 +920,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.kucoin-access-token",
-    description: "Found a Kucoin Access Token, risking unauthorized access to cryptocurrency exchange services and transactions.",
     pattern: "[\\w.-]{0,50}?(?:kucoin)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-f0-9]{24})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["kucoin"],
@@ -1046,7 +927,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.kucoin-secret-key",
-    description: "Discovered a Kucoin Secret Key, which could lead to compromised cryptocurrency operations and financial data breaches.",
     pattern: "[\\w.-]{0,50}?(?:kucoin)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["kucoin"],
@@ -1054,7 +934,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.launchdarkly-access-token",
-    description: "Uncovered a Launchdarkly Access Token, potentially compromising feature flag management and application functionality.",
     pattern: "[\\w.-]{0,50}?(?:launchdarkly)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9=_\\-]{40})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["launchdarkly"],
@@ -1062,7 +941,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.linear-api-key",
-    description: "Detected a Linear API Token, posing a risk to project management tools and sensitive task data.",
     pattern: "lin_api_[a-z0-9]{40}",
     flags: "i",
     entropy: 2,
@@ -1071,7 +949,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.linear-client-secret",
-    description: "Identified a Linear Client Secret, which may compromise secure integrations and sensitive project management data.",
     pattern: "[\\w.-]{0,50}?(?:linear)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-f0-9]{32})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 2,
@@ -1080,7 +957,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.linkedin-client-id",
-    description: "Found a LinkedIn Client ID, risking unauthorized access to LinkedIn integrations and professional data exposure.",
     pattern: "[\\w.-]{0,50}?(?:linked[_-]?in)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{14})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 2,
@@ -1089,7 +965,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.linkedin-client-secret",
-    description: "Discovered a LinkedIn Client secret, potentially compromising LinkedIn application integrations and user data.",
     pattern: "[\\w.-]{0,50}?(?:linked[_-]?in)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{16})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 2,
@@ -1098,7 +973,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.lob-api-key",
-    description: "Uncovered a Lob API Key, which could lead to unauthorized access to mailing and address verification services.",
     pattern: "[\\w.-]{0,50}?(?:lob)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}((live|test)_[a-f0-9]{35})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["test_","live_"],
@@ -1106,7 +980,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.lob-pub-api-key",
-    description: "Detected a Lob Publishable API Key, posing a risk of exposing mail and print service integrations.",
     pattern: "[\\w.-]{0,50}?(?:lob)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}((test|live)_pub_[a-f0-9]{31})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["test_pub","live_pub","_pub"],
@@ -1114,7 +987,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.looker-client-id",
-    description: "Found a Looker Client ID, risking unauthorized access to a Looker account and exposing sensitive data.",
     pattern: "[\\w.-]{0,50}?(?:looker)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{20})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["looker"],
@@ -1122,7 +994,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.looker-client-secret",
-    description: "Found a Looker Client Secret, risking unauthorized access to a Looker account and exposing sensitive data.",
     pattern: "[\\w.-]{0,50}?(?:looker)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{24})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["looker"],
@@ -1130,7 +1001,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.mailchimp-api-key",
-    description: "Identified a Mailchimp API key, potentially compromising email marketing campaigns and subscriber data.",
     pattern: "[\\w.-]{0,50}?(?:MailchimpSDK.initialize|mailchimp)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-f0-9]{32}-us\\d\\d)(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["mailchimp"],
@@ -1138,7 +1008,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.mailgun-private-api-token",
-    description: "Found a Mailgun private API token, risking unauthorized email service operations and data breaches.",
     pattern: "[\\w.-]{0,50}?(?:mailgun)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}(key-[a-f0-9]{32})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["mailgun"],
@@ -1146,7 +1015,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.mailgun-pub-key",
-    description: "Discovered a Mailgun public validation key, which could expose email verification processes and associated data.",
     pattern: "[\\w.-]{0,50}?(?:mailgun)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}(pubkey-[a-f0-9]{32})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["mailgun"],
@@ -1154,7 +1022,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.mailgun-signing-key",
-    description: "Uncovered a Mailgun webhook signing key, potentially compromising email automation and data integrity.",
     pattern: "[\\w.-]{0,50}?(?:mailgun)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-h0-9]{32}-[a-h0-9]{8}-[a-h0-9]{8})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["mailgun"],
@@ -1162,7 +1029,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.mapbox-api-token",
-    description: "Detected a MapBox API token, posing a risk to geospatial services and sensitive location data exposure.",
     pattern: "[\\w.-]{0,50}?(?:mapbox)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}(pk\\.[a-z0-9]{60}\\.[a-z0-9]{22})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["mapbox"],
@@ -1170,7 +1036,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.mattermost-access-token",
-    description: "Identified a Mattermost Access Token, which may compromise team communication channels and data privacy.",
     pattern: "[\\w.-]{0,50}?(?:mattermost)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{26})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["mattermost"],
@@ -1178,7 +1043,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.maxmind-license-key",
-    description: "Discovered a potential MaxMind license key.",
     pattern: "\\b([A-Za-z0-9]{6}_[A-Za-z0-9]{29}_mmk)(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 4,
@@ -1187,7 +1051,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.messagebird-api-token",
-    description: "Found a MessageBird API token, risking unauthorized access to communication platforms and message data.",
     pattern: "[\\w.-]{0,50}?(?:message[_-]?bird)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{25})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["messagebird","message-bird","message_bird"],
@@ -1195,7 +1058,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.messagebird-client-id",
-    description: "Discovered a MessageBird client ID, potentially compromising API integrations and sensitive communication data.",
     pattern: "[\\w.-]{0,50}?(?:message[_-]?bird)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["messagebird","message-bird","message_bird"],
@@ -1203,7 +1065,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.microsoft-teams-webhook",
-    description: "Uncovered a Microsoft Teams Webhook, which could lead to unauthorized access to team collaboration tools and data leaks.",
     pattern: "https://[a-z0-9]+\\.webhook\\.office\\.com/webhookb2/[a-z0-9]{8}-([a-z0-9]{4}-){3}[a-z0-9]{12}@[a-z0-9]{8}-([a-z0-9]{4}-){3}[a-z0-9]{12}/IncomingWebhook/[a-z0-9]{32}/[a-z0-9]{8}-([a-z0-9]{4}-){3}[a-z0-9]{12}",
     flags: "",
     keywords: ["webhook.office.com","webhookb2","incomingwebhook"],
@@ -1211,7 +1072,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.netlify-access-token",
-    description: "Detected a Netlify Access Token, potentially compromising web hosting services and site management.",
     pattern: "[\\w.-]{0,50}?(?:netlify)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9=_\\-]{40,46})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["netlify"],
@@ -1219,7 +1079,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.new-relic-browser-api-token",
-    description: "Identified a New Relic ingest browser API token, risking unauthorized access to application performance data and analytics.",
     pattern: "[\\w.-]{0,50}?(?:new-relic|newrelic|new_relic)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}(NRJS-[a-f0-9]{19})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["nrjs-"],
@@ -1227,7 +1086,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.new-relic-insert-key",
-    description: "Discovered a New Relic insight insert key, compromising data injection into the platform.",
     pattern: "[\\w.-]{0,50}?(?:new-relic|newrelic|new_relic)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}(NRII-[a-z0-9-]{32})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["nrii-"],
@@ -1235,7 +1093,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.new-relic-user-api-id",
-    description: "Found a New Relic user API ID, posing a risk to application monitoring services and data integrity.",
     pattern: "[\\w.-]{0,50}?(?:new-relic|newrelic|new_relic)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{64})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["new-relic","newrelic","new_relic"],
@@ -1243,7 +1100,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.new-relic-user-api-key",
-    description: "Discovered a New Relic user API Key, which could lead to compromised application insights and performance monitoring.",
     pattern: "[\\w.-]{0,50}?(?:new-relic|newrelic|new_relic)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}(NRAK-[a-z0-9]{27})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["nrak"],
@@ -1251,7 +1107,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.notion-api-token",
-    description: "Notion API token",
     pattern: "\\b(ntn_[0-9]{11}[A-Za-z0-9]{32}[A-Za-z0-9]{3})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 4,
@@ -1260,7 +1115,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.npm-access-token",
-    description: "Uncovered an npm access token, potentially compromising package management and code repository access.",
     pattern: "\\b(npm_[a-z0-9]{36})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 2,
@@ -1269,7 +1123,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.nytimes-access-token",
-    description: "Detected a Nytimes Access Token, risking unauthorized access to New York Times APIs and content services.",
     pattern: "[\\w.-]{0,50}?(?:nytimes|new-york-times,|newyorktimes)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9=_\\-]{32})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["nytimes","new-york-times","newyorktimes"],
@@ -1277,7 +1130,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.octopus-deploy-api-key",
-    description: "Discovered a potential Octopus Deploy API key, risking application deployments and operational security.",
     pattern: "\\b(API-[A-Z0-9]{26})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 3,
@@ -1286,7 +1138,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.okta-access-token",
-    description: "Identified an Okta Access Token, which may compromise identity management services and user authentication data.",
     pattern: "[\\w.-]{0,50}?(?:[\\w.-]{0,50}?(?:(?:[Oo]kta|OKTA))(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3})(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}(00[\\w=\\-]{40})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 4,
@@ -1295,7 +1146,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.openai-api-key",
-    description: "Found an OpenAI API Key, posing a risk of unauthorized access to AI services and data manipulation.",
     pattern: "\\b(sk-(?:proj|svcacct|admin)-(?:[A-Za-z0-9_-]{74}|[A-Za-z0-9_-]{58})T3BlbkFJ(?:[A-Za-z0-9_-]{74}|[A-Za-z0-9_-]{58})\\b|sk-[a-zA-Z0-9]{20}T3BlbkFJ[a-zA-Z0-9]{20})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 3,
@@ -1304,7 +1154,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.openshift-user-token",
-    description: "Found an OpenShift user token, potentially compromising an OpenShift/Kubernetes cluster.",
     pattern: "\\b(sha256~[\\w-]{43})(?:[^\\w-]|$)",
     flags: "",
     entropy: 3.5,
@@ -1313,7 +1162,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.perplexity-api-key",
-    description: "Detected a Perplexity API key, which could lead to unauthorized access to Perplexity AI services and data exposure.",
     pattern: "\\b(pplx-[a-zA-Z0-9]{48})(?:[\\x60'\"\\s;]|\\\\[nr]|$|\\b)",
     flags: "",
     entropy: 4,
@@ -1322,7 +1170,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.plaid-api-token",
-    description: "Discovered a Plaid API Token, potentially compromising financial data aggregation and banking services.",
     pattern: "[\\w.-]{0,50}?(?:plaid)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}(access-(?:sandbox|development|production)-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["plaid"],
@@ -1330,7 +1177,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.plaid-client-id",
-    description: "Uncovered a Plaid Client ID, which could lead to unauthorized financial service integrations and data breaches.",
     pattern: "[\\w.-]{0,50}?(?:plaid)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{24})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 3.5,
@@ -1339,7 +1185,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.plaid-secret-key",
-    description: "Detected a Plaid Secret key, risking unauthorized access to financial accounts and sensitive transaction data.",
     pattern: "[\\w.-]{0,50}?(?:plaid)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{30})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 3.5,
@@ -1348,7 +1193,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.planetscale-api-token",
-    description: "Identified a PlanetScale API token, potentially compromising database management and operations.",
     pattern: "\\b(pscale_tkn_[\\w=\\.-]{32,64})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 3,
@@ -1357,7 +1201,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.planetscale-oauth-token",
-    description: "Found a PlanetScale OAuth token, posing a risk to database access control and sensitive data integrity.",
     pattern: "\\b(pscale_oauth_[\\w=\\.-]{32,64})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 3,
@@ -1366,7 +1209,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.planetscale-password",
-    description: "Discovered a PlanetScale password, which could lead to unauthorized database operations and data breaches.",
     pattern: "\\b(pscale_pw_[\\w=\\.-]{32,64})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 3,
@@ -1375,7 +1217,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.postman-api-token",
-    description: "Uncovered a Postman API token, potentially compromising API testing and development workflows.",
     pattern: "\\b(PMAK-[a-f0-9]{24}\\-[a-f0-9]{34})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 3,
@@ -1384,7 +1225,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.prefect-api-token",
-    description: "Detected a Prefect API token, risking unauthorized access to workflow management and automation services.",
     pattern: "\\b(pnu_[a-zA-Z0-9]{36})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 2,
@@ -1393,7 +1233,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.private-key",
-    description: "Identified a Private Key, which may compromise cryptographic security and sensitive data encryption.",
     pattern: "-----BEGIN[ A-Z0-9_-]{0,100}PRIVATE KEY(?: BLOCK)?-----[\\s\\S-]{64,}?KEY(?: BLOCK)?-----",
     flags: "i",
     keywords: ["-----begin"],
@@ -1401,7 +1240,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.privateai-api-token",
-    description: "Identified a PrivateAI Token, posing a risk of unauthorized access to AI services and data manipulation.",
     pattern: "[\\w.-]{0,50}?(?:[\\w.-]{0,50}?(?:private[_-]?ai)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3})(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{32})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 3,
@@ -1410,7 +1248,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.pulumi-api-token",
-    description: "Found a Pulumi API token, posing a risk to infrastructure as code services and cloud resource management.",
     pattern: "\\b(pul-[a-f0-9]{40})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 2,
@@ -1419,7 +1256,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.pypi-upload-token",
-    description: "Discovered a PyPI upload token, potentially compromising Python package distribution and repository integrity.",
     pattern: "pypi-AgEIcHlwaS5vcmc[\\w-]{50,1000}",
     flags: "",
     entropy: 3,
@@ -1428,7 +1264,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.rapidapi-access-token",
-    description: "Uncovered a RapidAPI Access Token, which could lead to unauthorized access to various APIs and data services.",
     pattern: "[\\w.-]{0,50}?(?:rapidapi)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9_-]{50})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["rapidapi"],
@@ -1436,7 +1271,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.readme-api-token",
-    description: "Detected a Readme API token, risking unauthorized documentation management and content exposure.",
     pattern: "\\b(rdme_[a-z0-9]{70})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 2,
@@ -1445,7 +1279,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.rubygems-api-token",
-    description: "Identified a Rubygem API token, potentially compromising Ruby library distribution and package management.",
     pattern: "\\b(rubygems_[a-f0-9]{48})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 2,
@@ -1454,7 +1287,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.scalingo-api-token",
-    description: "Found a Scalingo API token, posing a risk to cloud platform services and application deployment security.",
     pattern: "\\b(tk-us-[\\w-]{48})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 2,
@@ -1463,7 +1295,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.sendbird-access-id",
-    description: "Discovered a Sendbird Access ID, which could compromise chat and messaging platform integrations.",
     pattern: "[\\w.-]{0,50}?(?:sendbird)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["sendbird"],
@@ -1471,7 +1302,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.sendbird-access-token",
-    description: "Uncovered a Sendbird Access Token, potentially risking unauthorized access to communication services and user data.",
     pattern: "[\\w.-]{0,50}?(?:sendbird)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-f0-9]{40})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["sendbird"],
@@ -1479,7 +1309,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.sendgrid-api-token",
-    description: "Detected a SendGrid API token, posing a risk of unauthorized email service operations and data exposure.",
     pattern: "\\b(SG\\.[a-z0-9=_\\-\\.]{66})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 2,
@@ -1488,7 +1317,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.sendinblue-api-token",
-    description: "Identified a Sendinblue API token, which may compromise email marketing services and subscriber data privacy.",
     pattern: "\\b(xkeysib-[a-f0-9]{64}\\-[a-z0-9]{16})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 2,
@@ -1497,7 +1325,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.sentry-access-token",
-    description: "Found a Sentry.io Access Token (old format), risking unauthorized access to error tracking services and sensitive application data.",
     pattern: "[\\w.-]{0,50}?(?:sentry)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-f0-9]{64})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 3,
@@ -1506,7 +1333,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.sentry-org-token",
-    description: "Found a Sentry.io Organization Token, risking unauthorized access to error tracking services and sensitive application data.",
     pattern: "\\bsntrys_eyJpYXQiO[a-zA-Z0-9+/]{10,200}(?:LCJyZWdpb25fdXJs|InJlZ2lvbl91cmwi|cmVnaW9uX3VybCI6)[a-zA-Z0-9+/]{10,200}={0,2}_[a-zA-Z0-9+/]{43}(?:[^a-zA-Z0-9+/]|$)",
     flags: "",
     entropy: 4.5,
@@ -1515,7 +1341,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.sentry-user-token",
-    description: "Found a Sentry.io User Token, risking unauthorized access to error tracking services and sensitive application data.",
     pattern: "\\b(sntryu_[a-f0-9]{64})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 3.5,
@@ -1524,7 +1349,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.settlemint-application-access-token",
-    description: "Found a Settlemint Application Access Token.",
     pattern: "\\b(sm_aat_[a-zA-Z0-9]{16})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 3,
@@ -1533,7 +1357,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.settlemint-personal-access-token",
-    description: "Found a Settlemint Personal Access Token.",
     pattern: "\\b(sm_pat_[a-zA-Z0-9]{16})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 3,
@@ -1542,7 +1365,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.settlemint-service-access-token",
-    description: "Found a Settlemint Service Access Token.",
     pattern: "\\b(sm_sat_[a-zA-Z0-9]{16})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 3,
@@ -1551,7 +1373,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.shippo-api-token",
-    description: "Discovered a Shippo API token, potentially compromising shipping services and customer order data.",
     pattern: "\\b(shippo_(?:live|test)_[a-fA-F0-9]{40})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 2,
@@ -1560,7 +1381,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.shopify-access-token",
-    description: "Uncovered a Shopify access token, which could lead to unauthorized e-commerce platform access and data breaches.",
     pattern: "shpat_[a-fA-F0-9]{32}",
     flags: "",
     entropy: 2,
@@ -1569,7 +1389,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.shopify-custom-access-token",
-    description: "Detected a Shopify custom access token, potentially compromising custom app integrations and e-commerce data security.",
     pattern: "shpca_[a-fA-F0-9]{32}",
     flags: "",
     entropy: 2,
@@ -1578,7 +1397,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.shopify-private-app-access-token",
-    description: "Identified a Shopify private app access token, risking unauthorized access to private app data and store operations.",
     pattern: "shppa_[a-fA-F0-9]{32}",
     flags: "",
     entropy: 2,
@@ -1587,7 +1405,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.shopify-shared-secret",
-    description: "Found a Shopify shared secret, posing a risk to application authentication and e-commerce platform security.",
     pattern: "shpss_[a-fA-F0-9]{32}",
     flags: "",
     entropy: 2,
@@ -1596,7 +1413,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.sidekiq-secret",
-    description: "Discovered a Sidekiq Secret, which could lead to compromised background job processing and application data breaches.",
     pattern: "[\\w.-]{0,50}?(?:BUNDLE_ENTERPRISE__CONTRIBSYS__COM|BUNDLE_GEMS__CONTRIBSYS__COM)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-f0-9]{8}:[a-f0-9]{8})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["bundle_enterprise__contribsys__com","bundle_gems__contribsys__com"],
@@ -1604,7 +1420,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.sidekiq-sensitive-url",
-    description: "Uncovered a Sidekiq Sensitive URL, potentially exposing internal job queues and sensitive operation details.",
     pattern: "\\bhttps?://([a-f0-9]{8}:[a-f0-9]{8})@(?:gems.contribsys.com|enterprise.contribsys.com)(?:[\\/|\\#|\\?|:]|$)",
     flags: "i",
     keywords: ["gems.contribsys.com","enterprise.contribsys.com"],
@@ -1612,7 +1427,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.slack-app-token",
-    description: "Detected a Slack App-level token, risking unauthorized access to Slack applications and workspace data.",
     pattern: "xapp-\\d-[A-Z0-9]+-\\d+-[a-z0-9]+",
     flags: "i",
     entropy: 2,
@@ -1621,7 +1435,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.slack-bot-token",
-    description: "Identified a Slack Bot token, which may compromise bot integrations and communication channel security.",
     pattern: "xoxb-[0-9]{10,13}-[0-9]{10,13}[a-zA-Z0-9-]*",
     flags: "",
     entropy: 3,
@@ -1630,7 +1443,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.slack-config-access-token",
-    description: "Found a Slack Configuration access token, posing a risk to workspace configuration and sensitive data access.",
     pattern: "xoxe.xox[bp]-\\d-[A-Z0-9]{163,166}",
     flags: "i",
     entropy: 2,
@@ -1639,7 +1451,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.slack-config-refresh-token",
-    description: "Discovered a Slack Configuration refresh token, potentially allowing prolonged unauthorized access to configuration settings.",
     pattern: "xoxe-\\d-[A-Z0-9]{146}",
     flags: "i",
     entropy: 2,
@@ -1648,7 +1459,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.slack-legacy-bot-token",
-    description: "Uncovered a Slack Legacy bot token, which could lead to compromised legacy bot operations and data exposure.",
     pattern: "xoxb-[0-9]{8,14}-[a-zA-Z0-9]{18,26}",
     flags: "",
     entropy: 2,
@@ -1657,7 +1467,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.slack-legacy-token",
-    description: "Detected a Slack Legacy token, risking unauthorized access to older Slack integrations and user data.",
     pattern: "xox[os]-\\d+-\\d+-\\d+-[a-fA-F\\d]+",
     flags: "",
     entropy: 2,
@@ -1666,7 +1475,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.slack-legacy-workspace-token",
-    description: "Identified a Slack Legacy Workspace token, potentially compromising access to workspace data and legacy features.",
     pattern: "xox[ar]-(?:\\d-)?[0-9a-zA-Z]{8,48}",
     flags: "",
     entropy: 2,
@@ -1675,7 +1483,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.slack-user-token",
-    description: "Found a Slack User token, posing a risk of unauthorized user impersonation and data access within Slack workspaces.",
     pattern: "xox[pe](?:-[0-9]{10,13}){3}-[a-zA-Z0-9-]{28,34}",
     flags: "",
     entropy: 2,
@@ -1684,7 +1491,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.slack-webhook-url",
-    description: "Discovered a Slack Webhook, which could lead to unauthorized message posting and data leakage in Slack channels.",
     pattern: "(?:https?://)?hooks.slack.com/(?:services|workflows|triggers)/[A-Za-z0-9+/]{43,56}",
     flags: "",
     keywords: ["hooks.slack.com"],
@@ -1692,7 +1498,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.snyk-api-token",
-    description: "Uncovered a Snyk API token, potentially compromising software vulnerability scanning and code security.",
     pattern: "[\\w.-]{0,50}?(?:snyk[_.-]?(?:(?:api|oauth)[_.-]?)?(?:key|token))(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["snyk"],
@@ -1700,7 +1505,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.sonar-api-token",
-    description: "Uncovered a Sonar API token, potentially compromising software vulnerability scanning and code security.",
     pattern: "[\\w.-]{0,50}?(?:sonar[_.-]?(login|token))(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}((?:squ_|sqp_|sqa_)?[a-z0-9=_\\-]{40})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     group: 2,
@@ -1709,7 +1513,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.sourcegraph-access-token",
-    description: "Sourcegraph is a code search and navigation engine.",
     pattern: "\\b(\\b(sgp_(?:[a-fA-F0-9]{16}|local)_[a-fA-F0-9]{40}|sgp_[a-fA-F0-9]{40}|[a-fA-F0-9]{40})\\b)(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 3,
@@ -1718,7 +1521,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.square-access-token",
-    description: "Detected a Square Access Token, risking unauthorized payment processing and financial transaction exposure.",
     pattern: "\\b((?:EAAA|sq0atp-)[\\w-]{22,60})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 2,
@@ -1727,7 +1529,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.squarespace-access-token",
-    description: "Identified a Squarespace Access Token, which may compromise website management and content control on Squarespace.",
     pattern: "[\\w.-]{0,50}?(?:squarespace)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["squarespace"],
@@ -1735,7 +1536,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.stripe-access-token",
-    description: "Found a Stripe Access Token, posing a risk to payment processing services and sensitive financial data.",
     pattern: "\\b((?:sk|rk)_(?:test|live|prod)_[a-zA-Z0-9]{10,99})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 2,
@@ -1744,7 +1544,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.sumologic-access-id",
-    description: "Discovered a SumoLogic Access ID, potentially compromising log management services and data analytics integrity.",
     pattern: "[\\w.-]{0,50}?(?:[\\w.-]{0,50}?(?:(?:[Ss]umo|SUMO))(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3})(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}(su[a-zA-Z0-9]{12})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 3,
@@ -1753,7 +1552,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.sumologic-access-token",
-    description: "Uncovered a SumoLogic Access Token, which could lead to unauthorized access to log data and analytics insights.",
     pattern: "[\\w.-]{0,50}?(?:(?:[Ss]umo|SUMO))(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{64})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 3,
@@ -1762,7 +1560,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.telegram-bot-api-token",
-    description: "Detected a Telegram Bot API Token, risking unauthorized bot operations and message interception on Telegram.",
     pattern: "[\\w.-]{0,50}?(?:telegr)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([0-9]{5,16}:(?:A)[a-z0-9_\\-]{34})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["telegr"],
@@ -1770,7 +1567,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.travisci-access-token",
-    description: "Identified a Travis CI Access Token, potentially compromising continuous integration services and codebase security.",
     pattern: "[\\w.-]{0,50}?(?:travis)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{22})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["travis"],
@@ -1778,7 +1574,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.twilio-api-key",
-    description: "Found a Twilio API Key, posing a risk to communication services and sensitive customer interaction data.",
     pattern: "SK[0-9a-fA-F]{32}",
     flags: "",
     entropy: 3,
@@ -1787,7 +1582,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.twitch-api-token",
-    description: "Discovered a Twitch API token, which could compromise streaming services and account integrations.",
     pattern: "[\\w.-]{0,50}?(?:twitch)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{30})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["twitch"],
@@ -1795,7 +1589,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.twitter-access-secret",
-    description: "Uncovered a Twitter Access Secret, potentially risking unauthorized Twitter integrations and data breaches.",
     pattern: "[\\w.-]{0,50}?(?:twitter)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{45})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["twitter"],
@@ -1803,7 +1596,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.twitter-access-token",
-    description: "Detected a Twitter Access Token, posing a risk of unauthorized account operations and social media data exposure.",
     pattern: "[\\w.-]{0,50}?(?:twitter)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([0-9]{15,25}-[a-zA-Z0-9]{20,40})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["twitter"],
@@ -1811,7 +1603,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.twitter-api-key",
-    description: "Identified a Twitter API Key, which may compromise Twitter application integrations and user data security.",
     pattern: "[\\w.-]{0,50}?(?:twitter)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{25})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["twitter"],
@@ -1819,7 +1610,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.twitter-api-secret",
-    description: "Found a Twitter API Secret, risking the security of Twitter app integrations and sensitive data access.",
     pattern: "[\\w.-]{0,50}?(?:twitter)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{50})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["twitter"],
@@ -1827,7 +1617,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.twitter-bearer-token",
-    description: "Discovered a Twitter Bearer Token, potentially compromising API access and data retrieval from Twitter.",
     pattern: "[\\w.-]{0,50}?(?:twitter)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}(A{22}[a-zA-Z0-9%]{80,100})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["twitter"],
@@ -1835,7 +1624,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.typeform-api-token",
-    description: "Uncovered a Typeform API token, which could lead to unauthorized survey management and data collection.",
     pattern: "[\\w.-]{0,50}?(?:typeform)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}(tfp_[a-z0-9\\-_\\.=]{59})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["tfp_"],
@@ -1843,7 +1631,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.vault-batch-token",
-    description: "Detected a Vault Batch Token, risking unauthorized access to secret management services and sensitive data.",
     pattern: "\\b(hvb\\.[\\w-]{138,300})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "",
     entropy: 4,
@@ -1852,7 +1639,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.vault-service-token",
-    description: "Identified a Vault Service Token, potentially compromising infrastructure security and access to sensitive credentials.",
     pattern: "\\b((?:hvs\\.[\\w-]{90,120}|s\\.(?:[a-z0-9]{24})))(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     entropy: 3.5,
@@ -1861,7 +1647,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.yandex-access-token",
-    description: "Found a Yandex Access Token, posing a risk to Yandex service integrations and user data privacy.",
     pattern: "[\\w.-]{0,50}?(?:yandex)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}(t1\\.[A-Z0-9a-z_-]+[=]{0,2}\\.[A-Z0-9a-z_-]{86}[=]{0,2})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["yandex"],
@@ -1869,7 +1654,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.yandex-api-key",
-    description: "Discovered a Yandex API Key, which could lead to unauthorized access to Yandex services and data manipulation.",
     pattern: "[\\w.-]{0,50}?(?:yandex)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}(AQVN[A-Za-z0-9_\\-]{35,38})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["yandex"],
@@ -1877,7 +1661,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.yandex-aws-access-token",
-    description: "Uncovered a Yandex AWS Access Token, potentially compromising cloud resource access and data security on Yandex Cloud.",
     pattern: "[\\w.-]{0,50}?(?:yandex)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}(YC[a-zA-Z0-9_\\-]{38})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["yandex"],
@@ -1885,7 +1668,6 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
   },
   {
     id: "gl.zendesk-secret-key",
-    description: "Detected a Zendesk Secret Key, risking unauthorized access to customer support services and sensitive ticketing data.",
     pattern: "[\\w.-]{0,50}?(?:zendesk)(?:[ \\t\\w.-]{0,20})[\\s'\"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60'\"\\s=]{0,5}([a-z0-9]{40})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
     flags: "i",
     keywords: ["zendesk"],

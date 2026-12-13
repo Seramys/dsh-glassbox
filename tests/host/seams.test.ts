@@ -74,7 +74,7 @@ it('returns null for a clean payload or a non-seam event', () => {
 it('caps the log per session and keeps the newest', () => {
   const log = createSeamLog()
   for (let i = 0; i < SEAMS_MAX + 5; i += 1) {
-    log.record('s1', { at: i, seam: 'llm', counts: { phone: 1 }, total: 1 })
+    log.record('s1', { at: i, seam: 'llm', kind: 'assistant', counts: { phone: 1 }, total: 1 })
   }
   const list = log.list('s1')
   expect(list).toHaveLength(SEAMS_MAX)

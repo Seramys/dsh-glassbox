@@ -142,7 +142,13 @@ export function apply(ctx: ContextLike): void {
     disposers.push(ctx.slots.inject(CONVERSATION_VIEW, () => ctx.slots.register(
       // A view tab: `id` is the tab identity, `label` its caption.
       { name: CONVERSATION_VIEW, id: 'glassbox-privacy', order: 60, label: () => t('privacy.tab') },
-      (props: SessionSlotProps) => createElement(PrivacyView, { ...props, t, records, seams, store }),
+      (props: SessionSlotProps) => createElement(PrivacyView, {
+        ...props,
+        t,
+        records,
+        seams,
+        store,
+      }),
     )))
     disposers.push(ctx.slots.inject(SETTINGS_SECTION, () => ctx.slots.register(
       { name: SETTINGS_SECTION, id: 'glassbox', order: 40, label: () => t('settingsNav'), locale: NS },

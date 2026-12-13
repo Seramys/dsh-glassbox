@@ -24,6 +24,14 @@ export interface Receipt {
   readonly id: string
   readonly at: number
   readonly items: readonly ReceiptItem[]
+  /**
+   * Fingerprint of the redacted draft this action produced.
+   *
+   * Not currently used for matching (a redacted draft has no sensitive text,
+   * so no seam observation can correspond to it); it is recorded so a receipt
+   * and a record can be proven to describe the same action.
+   */
+  readonly fingerprint?: string
 }
 
 /** Upper bound per session; the oldest receipt is dropped first. */
@@ -39,10 +47,19 @@ export function createReceiptStore() {
 
   return {
     /** Adds one receipt; returns it. Capping drops the oldest in that session. */
-    append(sessionId: string, items: readonly ReceiptItem[]): Receipt | null {
+    append(
+      sessionId: string,
+      items: readonly ReceiptItem[],
+      fingerprint?: string,
+    ): Receipt | null {
       if (items.length === 0) return null
       seq += 1
-      const receipt: Receipt = { id: `r${seq}`, at: Date.now(), items: [...items] }
+      const receipt: Receipt = {
+        id: `r${seq}`,
+        at: Date.now(),
+        items: [...items],
+        ...(fingerprint !== undefined ? { fingerprint } : {}),
+      }
       const list = bySession.get(sessionId) ?? []
       list.push(receipt)
       if (list.length > RECEIPTS_MAX) list.splice(0, list.length - RECEIPTS_MAX)

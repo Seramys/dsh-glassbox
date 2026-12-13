@@ -173,3 +173,49 @@ it('does not re-register a route that is already live', () => {
   disposers[0]!()
   expect(() => apply(ctx as never)).not.toThrow()
 })
+
+it('replays a session on demand, when its log predates this load', () => {
+  // Both load-time hooks see an empty registry: `sessions.list()` is empty while
+  // the effect runs, and `inject` fires immediately with the same empty list.
+  // The replay therefore hangs off the first read of that session.
+  const { ctx, routes } = fakeContext()
+  const session = {
+    header: { id: 'old-session' },
+    events: [
+      { type: 'turn/start', time: 1000 },
+      { type: 'user/message', time: 1001, data: { text: '电话 13800138000' } },
+      { type: 'assistant/message', time: 1002, data: { text: '收到' } },
+    ],
+  }
+  apply({ ...ctx, sessions: { list: () => [session] } } as never)
+
+  const res = { statusCode: 0, setHeader: vi.fn(), end: vi.fn() }
+  routes[0]!.handler(
+    { method: 'GET', url: '/dsh-glassbox/api/seams?session=old-session', headers: { host: '127.0.0.1' } } as never,
+    res as never,
+  )
+  const body = JSON.parse((res.end as unknown as { mock: { calls: [string][] } }).mock.calls[0]![0])
+  expect(body.observations).toHaveLength(1)
+  expect(body.observations[0].kind).toBe('user')
+  expect(body.observations[0].turn).toBe(1)
+})
+
+it('survives a session log that throws while replaying', () => {
+  const { ctx, routes } = fakeContext()
+  const logger = { warn: vi.fn() }
+  const hostile = {
+    header: { id: 'bad' },
+    snapshotEvents: () => {
+      throw new Error('nope')
+    },
+  }
+  apply({ ...ctx, sessions: { list: () => [hostile] }, logger } as never)
+  const res = { statusCode: 0, setHeader: vi.fn(), end: vi.fn() }
+  expect(() =>
+    routes[0]!.handler(
+      { method: 'GET', url: '/dsh-glassbox/api/seams?session=bad', headers: { host: '127.0.0.1' } } as never,
+      res as never,
+    ),
+  ).not.toThrow()
+  expect(logger.warn).toHaveBeenCalled()
+})

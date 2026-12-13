@@ -15,8 +15,24 @@
 export interface SeamObservation {
   readonly at: number
   readonly seam: string
+  /** The workflow row's kind (`user`, `tool-call`, `assistant`, …). */
+  readonly kind?: string
+  /** Tool name for tool rows. */
+  readonly tool?: string
+  /** Whether the tool call failed. */
+  readonly error?: boolean
+  /** Turn number from the host, when it counted one. */
+  readonly turn?: number
   readonly counts: Record<string, number>
   readonly total: number
+  /**
+   * Hash of the scanned text.
+   *
+   * Kept for correlation and debugging only: it can never match a redaction's
+   * fingerprint, because a redacted draft contains only placeholders and the
+   * host records nothing for it.
+   */
+  readonly fingerprint?: string
 }
 
 /** Route path; the host registers the same literal. */
@@ -70,5 +86,10 @@ function isObservation(value: unknown): value is SeamObservation {
   if (typeof candidate.at !== 'number' || typeof candidate.seam !== 'string') return false
   if (typeof candidate.total !== 'number') return false
   if (candidate.counts === null || typeof candidate.counts !== 'object') return false
+  if (candidate.fingerprint !== undefined && typeof candidate.fingerprint !== 'string') return false
+  if (candidate.kind !== undefined && typeof candidate.kind !== 'string') return false
+  if (candidate.tool !== undefined && typeof candidate.tool !== 'string') return false
+  if (candidate.error !== undefined && typeof candidate.error !== 'boolean') return false
+  if (candidate.turn !== undefined && typeof candidate.turn !== 'number') return false
   return true
 }

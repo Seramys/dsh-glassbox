@@ -60,9 +60,9 @@ Click "Receipts" to see what each item became — the right column is what the m
 
 ![Privacy receipts](assets/readme/receipt.png)
 
-The session's "Privacy" tab lays every redaction of this session on a timeline; host-observed tool/model seam counts are merged into the same page:
+The session's "Privacy" tab lays every redaction on a timeline, and draws the host-observed flow as a graph — each node is a step, each edge the same data moving to the next one. Click a node for detail:
 
-![Session privacy view](assets/readme/privacy.png)
+![Data flow](assets/readme/privacy-flow.png)
 
 ## Custom dictionary
 
@@ -83,7 +83,7 @@ dsh plugin --profile <profile> add dsh-glassbox
 From a local tarball:
 
 ```bash
-dsh plugin --profile <profile> add ./dsh-glassbox-0.2.1.tgz
+dsh plugin --profile <profile> add ./dsh-glassbox-0.2.2.tgz
 ```
 
 Fully restart DSH afterwards (on desktop, quit from the tray) so the client bundle loads. Settings live under the account menu → Settings → Glassbox.

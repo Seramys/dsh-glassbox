@@ -33,6 +33,13 @@ export interface RouteResponse {
 /** The seam source the handler reads from. */
 export interface SeamSource {
   list(sessionId: string): readonly { at: number; seam: string; counts: Record<string, number>; total: number }[]
+  /**
+   * Optional lazy fill: called before `list` when the log has nothing for this
+   * session. The session registry is empty while the plugin loads, so a replay
+   * at load time sees no sessions; by the time a client asks about one, it
+   * exists.
+   */
+  ensure?(sessionId: string): void
 }
 
 /** Route path; kept exported so the client and tests share one literal. */
@@ -106,6 +113,7 @@ export function handleSeams(request: RouteRequest, source: SeamSource): { status
   if (sessionId === null || sessionId === '') {
     return { status: 400, body: { error: 'session_required' } }
   }
+  if (source.list(sessionId).length === 0) source.ensure?.(sessionId)
   return { status: 200, body: { session: sessionId, observations: source.list(sessionId) } }
 }
 

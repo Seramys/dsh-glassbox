@@ -261,14 +261,602 @@ body[data-ds-dark-theme] .dshgb-bar {
   text-align: center;
 }
 
+/* ---- Privacy flow (dependency-graph canvas) ------------------------------ */
+.dshgb-flow {
+  margin-top: 18px;
+  border: 1px solid var(--dshgb-line);
+  border-radius: 12px;
+  background: var(--dshgb-surface);
+  overflow: hidden;
+}
+.dshgb-flow-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px 12px;
+}
+.dshgb-flow-head h4 { margin: 0; font-size: 13.5px; font-weight: 600; }
+.dshgb-flow-meta {
+  flex: none;
+  color: var(--dshgb-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  padding-top: 2px;
+}
+.dshgb-flow-note { margin: 4px 0 0; color: var(--dshgb-muted); font-size: 11.5px; }
+
+/* The canvas: dot grid, drag-to-pan, wheel-zoom with Ctrl/Meta, clipped. */
+.dshgb-flow-canvas {
+  position: relative;
+  height: 420px;
+  overflow: hidden;
+  border-top: 1px solid var(--dshgb-line);
+  background-color: var(--dshgb-surface-subtle, #fbfcfe);
+  background-image: radial-gradient(circle, #d9ddea 1px, transparent 1px);
+  background-size: 18px 18px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.dshgb-flow-canvas:active { cursor: grabbing; }
+.dshgb-flow-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+/* A short graph is centred by the component's own offset; a wide one starts
+   at the top-left so the first lane label is never clipped. */
+.dshgb-flow-edges { position: absolute; left: 0; top: 0; overflow: visible; }
+/* Lane labels live in a fixed overlay, not in the pannable SVG: an SVG label
+   moves with the graph and gets clipped at the stage edge. */
+.dshgb-flow-lanelabel {
+  position: absolute;
+  left: 0;
+  width: 66px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  padding-right: 6px;
+  pointer-events: none;
+  text-align: right;
+}
+.dshgb-flow-lanename {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--dshgb-muted);
+  white-space: nowrap;
+}
+.dshgb-flow-lanemeta {
+  font-size: 8.5px;
+  color: color-mix(in oklch, var(--dshgb-muted) 70%, transparent);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dshgb-flow-edgelabel {
+  font-size: 9px;
+  fill: #98a2b3;
+  font-family: inherit;
+  pointer-events: none;
+}
+
+/* Node card: white, soft border, tinted glyph square, kind over name — the
+   shape the dependency graph uses for a plugin or service. */
+.dshgb-flow-node {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 0 9px;
+  border: 1px solid var(--dshgb-line);
+  border-radius: 10px;
+  background: var(--dshgb-surface);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow 0.16s ease, border-color 0.16s ease;
+}
+.dshgb-flow-node:hover { box-shadow: 0 2px 8px rgba(16, 24, 40, 0.1); }
+.dshgb-flow-node:focus-visible { outline: 2px solid var(--dshgb-accent); outline-offset: 2px; }
+.dshgb-flow-glyph {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+}
+.dshgb-flow-glyph svg { width: 14px; height: 14px; display: block; }
+.dshgb-flow-glyph-sm { width: 22px; height: 22px; border-radius: 6px; }
+.dshgb-flow-glyph-sm svg { width: 12px; height: 12px; }
+.dshgb-flow-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.dshgb-flow-kind {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.dshgb-flow-badge {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #ffe4e6;
+  color: #be123c;
+  font-size: 8.5px;
+}
+.dshgb-flow-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: var(--dshgb-ink);
+}
+.dshgb-flow-count {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--dshgb-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.dshgb-flow-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; display: inline-block; }
+
+/* Legend pills, top-left, exactly the dependency graph's shape. */
+.dshgb-flow-legend {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  pointer-events: none;
+  max-width: calc(100% - 24px);
+}
+.dshgb-flow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid var(--dshgb-line);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--dshgb-surface) 88%, transparent);
+  backdrop-filter: blur(6px);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.dshgb-flow-pilldot { width: 5px; height: 5px; border-radius: 50%; flex: none; }
+
+/* Controls, bottom-left: a vertical stack of three square buttons. */
+.dshgb-flow-controls {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--dshgb-line);
+  border-radius: 9px;
+  background: var(--dshgb-surface);
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08);
+  overflow: hidden;
+}
+.dshgb-flow-controls button {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  background: transparent;
+  color: var(--dshgb-muted);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.dshgb-flow-controls button + button { border-top: 1px solid var(--dshgb-line); }
+.dshgb-flow-controls button:hover { background: var(--dshgb-hover); color: var(--dshgb-ink); }
+.dshgb-flow-controls button:focus-visible { outline: 2px solid var(--dshgb-accent); outline-offset: -2px; }
+.dshgb-flow-fit svg { width: 13px; height: 13px; }
+
+/* Selected-node card, top-right under the legend: bottom-right is where the
+   newest steps are, and the card would cover them. */
+.dshgb-flow-detail {
+  position: absolute;
+  right: 12px;
+  top: 52px;
+  width: min(300px, calc(100% - 24px));
+  padding: 10px 12px 12px;
+  border: 1px solid var(--dshgb-line);
+  border-radius: 11px;
+  background: color-mix(in oklch, var(--dshgb-surface) 97%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.14);
+}
+.dshgb-flow-detailhead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--dshgb-line);
+}
+.dshgb-flow-detailtitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.dshgb-flow-close {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--dshgb-muted);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.dshgb-flow-close:hover { background: var(--dshgb-hover); color: var(--dshgb-ink); }
+.dshgb-flow-props { margin: 9px 0 0; display: grid; gap: 4px; }
+.dshgb-flow-props > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 10.5px;
+}
+.dshgb-flow-props dt { color: var(--dshgb-muted); }
+.dshgb-flow-props dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+.dshgb-flow-props dd[data-error="true"] { color: #be123c; font-weight: 600; }
+.dshgb-flow-breakdown { margin-top: 10px; display: grid; gap: 5px; }
+.dshgb-flow-bar {
+  display: grid;
+  grid-template-columns: minmax(50px, auto) 1fr 28px;
+  align-items: center;
+  gap: 7px;
+  font-size: 10.5px;
+}
+.dshgb-flow-barlabel { white-space: nowrap; }
+.dshgb-flow-bartrack {
+  height: 5px;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--dshgb-muted) 14%, transparent);
+  overflow: hidden;
+}
+.dshgb-flow-barfill { display: block; height: 100%; border-radius: 999px; }
+.dshgb-flow-barvalue { text-align: right; color: var(--dshgb-muted); font-variant-numeric: tabular-nums; }
+
+/* Totals under the canvas: what crossed this session, by category. */
+.dshgb-flow-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--dshgb-line);
+  font-size: 11px;
+}
+.dshgb-flow-totals > div { display: flex; align-items: center; gap: 6px; }
+.dshgb-flow-totals dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--dshgb-muted);
+}
+.dshgb-flow-totals dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+/* ---- Privacy workflow (waterfall + detail pane) -------------------------- */
+.dshgb-workflow {
+  margin-top: 18px;
+  border: 1px solid var(--dshgb-line);
+  border-radius: 12px;
+  background: var(--dshgb-surface);
+  overflow: hidden;
+}
+.dshgb-workflow-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px 0;
+}
+.dshgb-workflow-head h4 { margin: 0; font-size: 13.5px; font-weight: 600; }
+.dshgb-workflow-meta {
+  flex: none;
+  color: var(--dshgb-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  padding-top: 2px;
+}
+.dshgb-workflow-note { margin: 4px 0 0; color: var(--dshgb-muted); font-size: 11.5px; }
+
+.dshgb-workflow-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--dshgb-line);
+}
+.dshgb-workflow-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border: 1px solid var(--dshgb-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dshgb-muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+.dshgb-workflow-filter:hover { color: var(--dshgb-ink); border-color: var(--dshgb-muted); }
+.dshgb-workflow-filter[data-active="true"] {
+  background: var(--dshgb-accent);
+  border-color: var(--dshgb-accent);
+  color: #fff;
+}
+.dshgb-workflow-filter[data-active="true"] .dshgb-workflow-dot { background: #fff !important; }
+.dshgb-workflow-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+
+/* Two panes on a wide tab, stacked on a narrow one. The list keeps its own
+   scroll so the detail pane stays put while you walk the timeline. */
+.dshgb-workflow-body { display: flex; align-items: stretch; min-height: 0; }
+.dshgb-workflow-list { flex: 1 1 auto; min-width: 0; padding: 8px 12px 12px; }
+.dshgb-workflow-body[data-has-detail="true"] .dshgb-workflow-list {
+  border-right: 1px solid var(--dshgb-line);
+}
+@media (max-width: 860px) {
+  .dshgb-workflow-body { flex-direction: column; }
+  .dshgb-workflow-body[data-has-detail="true"] .dshgb-workflow-list {
+    border-right: 0;
+    border-bottom: 1px solid var(--dshgb-line);
+  }
+}
+
+.dshgb-workflow-turn { margin-top: 8px; }
+.dshgb-workflow-turn:first-child { margin-top: 0; }
+.dshgb-workflow-turnhead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px 4px;
+  color: var(--dshgb-ink);
+  font-size: 11px;
+  font-weight: 600;
+}
+.dshgb-workflow-turnmeta { color: var(--dshgb-muted); font-weight: 400; }
+.dshgb-workflow-turnline {
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--dshgb-line);
+}
+
+.dshgb-workflow-rows { list-style: none; margin: 0; padding: 0; }
+.dshgb-workflow-row { border-radius: 8px; }
+.dshgb-workflow-row[data-open="true"] {
+  background: color-mix(in oklch, var(--dshgb-accent) 9%, transparent);
+  box-shadow: inset 2px 0 0 var(--dshgb-accent);
+}
+.dshgb-workflow-line {
+  display: grid;
+  grid-template-columns: 62px auto minmax(0, 88px) minmax(60px, 1fr) 34px 58px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dshgb-ink);
+  font: inherit;
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.dshgb-workflow-line:hover { background: var(--dshgb-hover); }
+.dshgb-workflow-line:focus-visible { outline: 2px solid var(--dshgb-accent); outline-offset: -2px; }
+.dshgb-workflow-time {
+  color: var(--dshgb-muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+}
+.dshgb-workflow-kind {
+  justify-self: start;
+  padding: 1px 7px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--kind, #5b6275);
+  background: color-mix(in oklch, var(--kind, #98a0b3) 14%, transparent);
+}
+.dshgb-workflow-kind[data-error="true"] {
+  color: #a82445;
+  background: #fde5ea;
+}
+.dshgb-workflow-tool {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  color: var(--dshgb-muted);
+}
+/* The time axis: a hairline with a marker at the step's real offset. */
+.dshgb-workflow-axis {
+  position: relative;
+  height: 14px;
+  min-width: 0;
+}
+.dshgb-workflow-axis::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: color-mix(in oklch, var(--dshgb-muted) 22%, transparent);
+}
+.dshgb-workflow-marker {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--dshgb-surface);
+}
+.dshgb-workflow-count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 11px;
+}
+.dshgb-workflow-gap {
+  text-align: right;
+  color: var(--dshgb-muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+}
+.dshgb-workflow-empty { color: var(--dshgb-muted); font-size: 11.5px; padding: 8px 4px; }
+
+/* Detail pane: the selected step, its properties, and the category breakdown. */
+.dshgb-workflow-detail {
+  flex: 0 0 clamp(240px, 38%, 380px);
+  min-width: 0;
+  padding: 12px 14px 16px;
+  background: color-mix(in oklch, var(--dshgb-muted) 4%, transparent);
+  overflow-y: auto;
+}
+.dshgb-workflow-detailhead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--dshgb-line);
+}
+.dshgb-workflow-detailtitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.dshgb-workflow-detailclose {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--dshgb-muted);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+.dshgb-workflow-detailclose:hover { background: var(--dshgb-hover); color: var(--dshgb-ink); }
+.dshgb-workflow-props {
+  margin: 10px 0 0;
+  display: grid;
+  gap: 5px;
+}
+.dshgb-workflow-props > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+}
+.dshgb-workflow-props dt { color: var(--dshgb-muted); }
+.dshgb-workflow-props dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.dshgb-workflow-props dd[data-error="true"] { color: #a82445; font-weight: 600; }
+
+.dshgb-workflow-breakdown { margin-top: 14px; }
+.dshgb-workflow-breakdownhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--dshgb-line);
+}
+.dshgb-workflow-breakdownsum { color: var(--dshgb-muted); font-weight: 400; }
+.dshgb-workflow-bar {
+  display: grid;
+  grid-template-columns: minmax(52px, auto) 1fr 32px;
+  align-items: center;
+  gap: 8px;
+  padding-top: 6px;
+  font-size: 11px;
+}
+.dshgb-workflow-barlabel { color: var(--dshgb-ink); white-space: nowrap; }
+.dshgb-workflow-bartrack {
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--dshgb-muted) 14%, transparent);
+  overflow: hidden;
+}
+.dshgb-workflow-barfill { display: block; height: 100%; border-radius: 999px; }
+.dshgb-workflow-barvalue {
+  text-align: right;
+  color: var(--dshgb-muted);
+  font-variant-numeric: tabular-nums;
+}
+.dshgb-workflow-detailnote {
+  margin: 14px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--dshgb-line);
+  color: var(--dshgb-muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
 /* ---- Privacy view (session tab) ------------------------------------------ */
 .dshgb-privacy-view {
-  padding: 18px 20px;
+  /* The host's view area is a flex column that fills the tab; the view has to
+     take that height and own its scrolling, or short content floats at the top
+     of a tall pane and long content overflows without a scrollbar. */
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  /* Symmetric padding so a wide pane centres the column and a narrow one keeps
+     breathing room; the host's views use the same 24px rhythm. */
+  padding: 20px 24px 32px;
+  box-sizing: border-box;
   color: var(--dshgb-ink);
   font-size: 13px;
   line-height: 1.55;
-  max-width: 760px;
-  margin: 0 auto;
+}
+/* No max-width: the host's own views (轨迹) fill the pane at any width, and a
+   centred fixed column reads as a different product bolted into the tab. The
+   inner box exists only to group content; it inherits the full width. */
+.dshgb-privacy-inner {
+  width: 100%;
 }
 .dshgb-privacy-head {
   display: flex;
@@ -310,6 +898,97 @@ body[data-ds-dark-theme] .dshgb-bar {
 }
 .dshgb-privacy-arrow { color: var(--dshgb-muted); }
 .dshgb-privacy-placeholder { font-size: 12px; font-weight: 600; }
+
+/* ---- Privacy view: alert, seam state, auto-refresh ---------------------- */
+.dshgb-privacy-actions { display: flex; align-items: center; gap: 10px; }
+/* A switch, not a checkbox: the native box reads as "form field" and its
+   platform styling is the one thing that never matches the surrounding UI. */
+.dshgb-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 2px;
+  border: 0;
+  background: none;
+  color: var(--dshgb-muted);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 6px;
+}
+.dshgb-switch:hover .dshgb-switch-label { color: var(--dshgb-ink); }
+.dshgb-switch:focus-visible { outline: 2px solid var(--dshgb-accent); outline-offset: 2px; }
+.dshgb-switch-track {
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 15px;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--dshgb-muted) 32%, transparent);
+  transition: background 0.16s ease;
+}
+.dshgb-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--dshgb-surface);
+  box-shadow: 0 1px 2px color-mix(in oklch, #000 22%, transparent);
+  transition: transform 0.16s ease;
+}
+.dshgb-switch[aria-checked="true"] .dshgb-switch-track {
+  background: var(--dshgb-accent);
+}
+.dshgb-switch[aria-checked="true"] .dshgb-switch-knob {
+  transform: translateX(11px);
+}
+.dshgb-switch[aria-checked="true"] .dshgb-switch-label { color: var(--dshgb-ink); }
+.dshgb-privacy-alert {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in oklch, var(--dshgb-accent) 35%, transparent);
+  border-radius: 10px;
+  background: color-mix(in oklch, var(--dshgb-accent) 8%, transparent);
+}
+.dshgb-privacy-alert strong { display: block; font-size: 12.5px; }
+.dshgb-privacy-alert p { margin: 4px 0 0; color: var(--dshgb-muted); font-size: 11.5px; }
+.dshgb-privacy-seam {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 4px 6px;
+  border-radius: 7px;
+}
+.dshgb-privacy-seam[data-unhandled="true"] {
+  background: color-mix(in oklch, var(--dshgb-accent) 7%, transparent);
+}
+.dshgb-privacy-seamcount { color: var(--dshgb-muted); font-size: 11.5px; }
+.dshgb-privacy-seamstate {
+  margin-left: auto;
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+.dshgb-privacy-seamstate[data-bound="true"] {
+  color: var(--dshgb-muted);
+  background: color-mix(in oklch, var(--dshgb-muted) 12%, transparent);
+}
+.dshgb-privacy-seamstate[data-bound="false"] {
+  color: var(--dshgb-accent-ink);
+  background: var(--dshgb-tint);
+  font-weight: 600;
+}
+.dshgb-privacy-bound {
+  margin-left: 8px;
+  font-size: 10.5px;
+  color: var(--dshgb-muted);
+  border-bottom: 1px dotted currentColor;
+  cursor: help;
+}
 
 /* ---- Receipt card -------------------------------------------------------- */
 .dshgb-receipt {

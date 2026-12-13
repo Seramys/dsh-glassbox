@@ -20,6 +20,9 @@ import { DEFAULT_SETTINGS } from './client/store/settings.ts'
 /** Structural shapes: the host types live in packages this one does not bundle. */
 interface HostSessionLike {
   readonly header: { readonly id: string }
+  /** Current hosts expose the log as `events`; older ones as a method. */
+  readonly events?: readonly HostEventLike[]
+  snapshotEvents?(): readonly HostEventLike[]
 }
 
 interface HostEventLike {
@@ -30,6 +33,10 @@ interface HostEventLike {
 
 interface HostContextLike {
   effect?: (fn: () => () => void, label?: string) => unknown
+  /** Soft service lookup, so a late registry is still reachable. */
+  get?: (name: string) => { list(): readonly HostSessionLike[] } | undefined
+  /** The session registry, for replaying sessions that predate this load. */
+  sessions?: { list(): readonly HostSessionLike[] }
   on?: (event: 'session/event', handler: (session: HostSessionLike, event: HostEventLike) => void) => () => void
   webServer?: {
     register(options: {
@@ -42,12 +49,14 @@ interface HostContextLike {
 }
 
 /**
- * Cordis resolves a service off `ctx` only when the plugin declared it. The
- * web server serves the counts; the session event bus arrives through `ctx.on`
- * and needs no service of its own. A deployment without a web server still
- * loads, because every use below is guarded.
+ * Cordis resolves a service off `ctx` only when the plugin declared it. The web
+ * server serves the counts and `sessions` provides the log to replay; a
+ * deployment without either still loads, because every use below is guarded.
  */
-export const inject = ['webServer']
+export const inject = ['webServer', 'sessions']
+
+/** How many trailing events of an existing session are folded on load. */
+const REPLAY_EVENTS = 2000
 
 /** Host-side observation is opt-out by leaving the settings default alone. */
 const HOST_OPTIONS: DetectOptions = {
@@ -65,20 +74,74 @@ export function apply(ctx: HostContextLike): void {
     () => {
       const seams = createSeamLog()
       const disposers: Array<() => void> = []
+      // Turn counter per session: `turn/start` carries no text, so it never
+      // becomes an observation, but it is the only exact turn boundary.
+      const turns = new Map<string, number>()
+
+      /** Folds one event into the log. Shared by the live feed and the replay. */
+      const ingest = (sessionId: string, event: HostEventLike): void => {
+        if (event.type === 'turn/start') {
+          turns.set(sessionId, (turns.get(sessionId) ?? 0) + 1)
+          return
+        }
+        const observed = observeEvent(event.type, event.data, HOST_OPTIONS)
+        if (observed === null) return
+        const observation: SeamObservation = {
+          at: event.time ?? Date.now(),
+          seam: observed.seam,
+          kind: observed.kind,
+          ...(turns.get(sessionId) !== undefined ? { turn: turns.get(sessionId)! } : {}),
+          ...(observed.tool !== undefined ? { tool: observed.tool } : {}),
+          ...(observed.error === true ? { error: true } : {}),
+          counts: observed.counts as Partial<Record<Category, number>>,
+          total: observed.total,
+          ...(observed.fingerprint !== undefined ? { fingerprint: observed.fingerprint } : {}),
+        }
+        seams.record(sessionId, observation)
+      }
+
+      /** Replays a session's existing log, so history predating this load shows. */
+      const replay = (session: HostSessionLike): void => {
+        const events = session.snapshotEvents?.() ?? session.events ?? []
+        // A long log is bounded: the newest events are the ones a user is
+        // looking at, and the observation cap drops the rest anyway.
+        for (const event of events.slice(-REPLAY_EVENTS)) {
+          try {
+            ingest(session.header.id, event)
+          } catch (error) {
+            ctx.logger?.warn(`dsh-glassbox: seam replay failed: ${String(error)}`)
+          }
+        }
+      }
+
+      // Sessions that existed before this load have no live events to observe,
+      // so their history is folded once up front. Without this the flow graph is
+      // empty for every conversation the user was already in — which reads as
+      // "the feature is broken".
+      /**
+       * Replays one session on demand.
+       *
+       * Both load-time hooks are too early: `ctx.sessions.list()` is empty while
+       * the plugin's effect runs, and `ctx.inject` fires immediately when the
+       * service already exists — with the same empty registry. By the time a
+       * client asks about a session, that session is registered, so the replay
+       * hangs off the read instead.
+       */
+      const ensure = (sessionId: string): void => {
+        try {
+          const registry = ctx.sessions ?? ctx.get?.('sessions')
+          const session = registry?.list().find((candidate) => candidate.header.id === sessionId)
+          if (session !== undefined) replay(session)
+        } catch (error) {
+          ctx.logger?.warn(`dsh-glassbox: session replay failed: ${String(error)}`)
+        }
+      }
 
       if (ctx.on !== undefined) {
         disposers.push(
           ctx.on('session/event', (session, event) => {
             try {
-              const observed = observeEvent(event.type, event.data, HOST_OPTIONS)
-              if (observed === null) return
-              const observation: SeamObservation = {
-                at: event.time ?? Date.now(),
-                seam: observed.seam,
-                counts: observed.counts as Partial<Record<Category, number>>,
-                total: observed.total,
-              }
-              seams.record(session.header.id, observation)
+              ingest(session.header.id, event)
             } catch (error) {
               // Observation is best-effort: a payload walk must never break a turn.
               ctx.logger?.warn(`dsh-glassbox: seam observation failed: ${String(error)}`)
@@ -90,7 +153,7 @@ export function apply(ctx: HostContextLike): void {
       if (ctx.webServer !== undefined) {
         const webServer = ctx.webServer as never
         disposers.push(
-          registerSeamsRoute({ webServer }, seams),
+          registerSeamsRoute({ webServer }, { list: seams.list, ensure }),
         )
       }
 

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { scanDraft } from '../detector/engine.ts'
 import { groupHits } from '../detector/group.ts'
 import { maskValue } from '../detector/mask.ts'
+import { textFingerprint } from '../detector/fingerprint.ts'
 import { buildReplacement, type Replacement } from '../detector/replace.ts'
 import type { Hit, HitGroup } from '../detector/types.ts'
 import type { InputStateLike, SessionSlotProps, Translator } from '../kit.ts'
@@ -14,6 +15,7 @@ import {
 } from '../store/records.ts'
 import type { DictionaryStore } from '../store/dictionary.ts'
 import type { SettingsStore } from '../store/settings.ts'
+import type { ReceiptStore } from '../store/receipts.ts'
 import { ItemRow } from './ItemRow.tsx'
 import { ReceiptCard } from './ReceiptCard.tsx'
 import { ensureStyles } from './styles.ts'
@@ -30,7 +32,7 @@ export interface RedactBarProps extends SessionSlotProps {
   /** Mode-aware records facade; a session-only in-memory store is used when absent. */
   readonly records?: RecordStore
   /** Session receipts store; absent hides the privacy view affordances. */
-  readonly receipts?: { append(sessionId: string, items: readonly { category: import('../detector/types.ts').Category; masked: string; placeholder: string; label?: string }[]): import('../store/receipts.ts').Receipt | null; list(sessionId: string): readonly import('../store/receipts.ts').Receipt[] }
+  readonly receipts?: ReceiptStore
   /** The user's custom dictionary; its entries become scan rules. */
   readonly dictionary?: DictionaryStore
   /** Clipboard sink for the copy-only fallback (file references present). */
@@ -460,7 +462,10 @@ export function RedactBar(props: RedactBarProps): JSX.Element | null {
     }
 
     props.inputActions?.setDraft(text)
-    const record = target?.append({ session, via: 'replace', items })
+    // One fingerprint for both stores: the record keeps the durable copy, the
+    // receipt the in-memory one, and either can be matched to a host seam.
+    const fingerprint = textFingerprint(text)
+    const record = target?.append({ session, via: 'replace', items, fingerprint })
     const receiptItems = items.map((item) => {
       const group = selectedGroups.find((candidate) => candidate.category === item.category && candidate.ruleId === item.ruleId)
       return {
@@ -470,7 +475,9 @@ export function RedactBar(props: RedactBarProps): JSX.Element | null {
         ...(group?.label !== undefined ? { label: group.label } : {}),
       }
     })
-    const receipt = props.receipts?.append(props.sessionId ?? '', receiptItems) ?? null
+    // Fingerprint the text the model will receive, so the privacy view can tie
+    // this action to the seam observations that mention the same text.
+    const receipt = props.receipts?.append(props.sessionId ?? '', receiptItems, fingerprint) ?? null
     const remaining = groups.filter(
       (group) => !(selection[groupKey(group)] ?? group.defaultChecked),
     )

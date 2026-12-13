@@ -207,9 +207,12 @@ for (const rule of rules) {
     continue
   }
 
+  // `description` is deliberately dropped: it is 26KB of prose that nothing
+  // reads at runtime (the UI shows a label derived from the id, and the
+  // tooltip explains the *reason*, not the vendor blurb). Keeping it would
+  // make both bundles — client and host — pay for text no user ever sees.
   emitted.push({
     id: `gl.${rule.id}`,
-    description: rule.description ?? rule.id,
     pattern,
     flags,
     group: rule.secretGroup !== undefined ? Number(rule.secretGroup) : undefined,
@@ -231,7 +234,6 @@ const banner = `/**
 
 export interface GitleaksRule {
   readonly id: string
-  readonly description: string
   /** Pattern source, without flags. */
   readonly pattern: string
   /** Extra RegExp flags besides g. */
@@ -253,7 +255,6 @@ const body = emitted
   .map((rule) => {
     const parts = [
       `    id: ${JSON.stringify(rule.id)},`,
-      `    description: ${JSON.stringify(rule.description)},`,
       `    pattern: ${JSON.stringify(rule.pattern)},`,
       `    flags: ${JSON.stringify(rule.flags)},`,
     ]

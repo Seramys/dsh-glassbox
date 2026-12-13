@@ -17,6 +17,14 @@ export interface RedactionRecord {
   items: RedactionItemRecord[]
   via: 'replace' | 'copy'
   undone?: boolean
+  /**
+   * Fingerprint of the redacted draft this action produced, when known.
+   *
+   * The host fingerprints the text it sees at a seam; a record carrying the
+   * same value is the redaction that produced that text. Only a hash — the
+   * record's own discipline (masked values only) is unchanged.
+   */
+  fingerprint?: string
 }
 
 /** localStorage key the records array lives under. */
@@ -77,6 +85,7 @@ function cloneRecord(rec: RedactionRecord): RedactionRecord {
     via: rec.via,
   }
   if (rec.undone === true) copy.undone = true
+  if (rec.fingerprint !== undefined) copy.fingerprint = rec.fingerprint
   return copy
 }
 
@@ -195,6 +204,7 @@ export function createRecordStore(
         session: record.session,
         items: record.items.map(normalizeItem),
         via: record.via,
+        ...(record.fingerprint !== undefined ? { fingerprint: record.fingerprint } : {}),
       }
       records = pruneRecords([...records, full])
       persistRecords(storage, records)

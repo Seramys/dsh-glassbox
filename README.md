@@ -60,9 +60,9 @@ glassbox 把同一件事往前挪了一步——挪到输入框：
 
 ![隐私回执](assets/readme/receipt.png)
 
-会话页签里还有一个「隐私」视图，把这个会话的每一次脱敏按时间排开；宿主侧观测到的工具/模型接缝计数也合并在同一页：
+会话页签里还有一个「隐私」视图，把这个会话的每一次脱敏按时间排开。宿主侧观测到的敏感信息流向画成一张数据流图——每个节点是一步，连线是同一份数据从一步流到下一步，点节点看详情：
 
-![会话隐私视图](assets/readme/privacy.png)
+![隐私数据流](assets/readme/privacy-flow.png)
 
 ## 自定义词典
 
@@ -83,7 +83,7 @@ dsh plugin --profile <profile> add dsh-glassbox
 本地 tarball：
 
 ```bash
-dsh plugin --profile <profile> add ./dsh-glassbox-0.2.1.tgz
+dsh plugin --profile <profile> add ./dsh-glassbox-0.2.2.tgz
 ```
 
 安装后完全重启 DSH（桌面端需从托盘退出）以加载客户端 bundle。设置入口在「账号菜单 → 设置 → 玻璃盒」。
