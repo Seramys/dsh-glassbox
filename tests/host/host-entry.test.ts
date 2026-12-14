@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { apply } from '../../src/index.ts'
+import { apply, inject, name } from '../../src/index.ts'
 
 interface FakeSession {
   header: { id: string }
@@ -218,4 +218,11 @@ it('survives a session log that throws while replaying', () => {
     ),
   ).not.toThrow()
   expect(logger.warn).toHaveBeenCalled()
+})
+
+it('exports the Cordis name the host labels its fiber with', () => {
+  // Cordis falls back to 'root' without an exported `name`; a lifecycle probe
+  // matching on names then never sees this plugin and reports it as not loaded.
+  expect(name).toBe('dsh-glassbox')
+  expect(inject).toEqual(['webServer', 'sessions'])
 })

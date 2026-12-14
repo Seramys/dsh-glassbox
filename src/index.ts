@@ -49,6 +49,16 @@ interface HostContextLike {
 }
 
 /**
+ * The plugin's Cordis name.
+ *
+ * Cordis labels a fiber with the entry module's exported `name` and falls back
+ * to `'root'` without one (`registry.ts`, `get name()`). A tool that watches
+ * plugin lifecycle by name — dshq's probe is one — cannot find a fiber called
+ * `root`, so the plugin looks like it never loaded. Every DSH plugin needs this.
+ */
+export const name = 'dsh-glassbox'
+
+/**
  * Cordis resolves a service off `ctx` only when the plugin declared it. The web
  * server serves the counts and `sessions` provides the log to replay; a
  * deployment without either still loads, because every use below is guarded.
