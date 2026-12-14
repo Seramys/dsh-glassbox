@@ -190,12 +190,17 @@ export const inject = ['webServer', 'sessions']
 export function apply(ctx) { /* … */ }
 ```
 
-Cordis names a plugin's fiber from the entry module's exported `name`, falling back to
-`root` without one. The plugin works fine either way, but **every tool that watches
-plugins by name stops seeing it**: the dependency graph, HMR state preservation, and
-`dshq`'s probe all match on the fiber name — in dshq that reads as "did not load within
-60 s", every DSH version failing compatibility, and a score of 30. One line fixes it
-(measured 30 → 97 on 0.2.3).
+Cordis names a plugin's fiber from the entry module's exported `name`. Without it,
+`fiber.name` is not yours at all — it resolves to the **nearest named ancestor**
+(measured as `Include`; which one wins depends on load order). The plugin works fine
+either way, but **every tool that watches plugins by name misidentifies it**: the
+dependency graph, HMR state preservation, and `dshq`'s probe all match on the fiber
+name — in dshq that once read as "did not load within 60 s", every DSH version failing
+compatibility, and a score of 30. One line fixes it (measured 30 → 97 on 0.2.3).
+
+> dshq 2.0.6+ identifies plugins by the loader's package name (`entry.options.name`)
+> instead, so a missing `name` now only raises a warning there — but for the dependency
+> graph, HMR and any other name-based tooling, this export is still required.
 
 ## License
 
