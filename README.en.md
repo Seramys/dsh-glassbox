@@ -182,6 +182,21 @@ Layout:
 - `src/client/ui/`: detection card, item rows, settings section, injected stylesheet.
 - `src/client/kit.ts`: structural host-contract types; no `@deepseek-ai/*` runtime imports.
 
+### The entry must export `name`
+
+```ts
+export const name = 'dsh-glassbox'
+export const inject = ['webServer', 'sessions']
+export function apply(ctx) { /* … */ }
+```
+
+Cordis names a plugin's fiber from the entry module's exported `name`, falling back to
+`root` without one. The plugin works fine either way, but **every tool that watches
+plugins by name stops seeing it**: the dependency graph, HMR state preservation, and
+`dshq`'s probe all match on the fiber name — in dshq that reads as "did not load within
+60 s", every DSH version failing compatibility, and a score of 30. One line fixes it
+(measured 30 → 97 on 0.2.3).
+
 ## License
 
 MIT. Logo and brand assets belong to the author.

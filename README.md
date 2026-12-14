@@ -182,6 +182,19 @@ node D:/dshq/packages/cli/dist/index.js test:contract --plugin .
 - `src/client/ui/`：检测卡、条目行、设置页、注入式样式表。
 - `src/client/kit.ts`：宿主契约的结构性类型，运行时不 import 任何 `@deepseek-ai/*`。
 
+### 入口必须导出 `name`
+
+```ts
+export const name = 'dsh-glassbox'
+export const inject = ['webServer', 'sessions']
+export function apply(ctx) { /* … */ }
+```
+
+Cordis 用入口模块导出的 `name` 给插件 fiber 命名，没有就回退成 `root`。少这一行插件
+功能完全正常，但**按名字观察插件的工具都会找不到它**：依赖图、HMR 状态保留、
+`dshq` 的体检探针都是按 fiber 名匹配的——在 dshq 里表现为「60 秒内没有加载」、
+5 个 DSH 版本全部兼容性失败、总分掉到 30。补上这一行即恢复正常（0.2.3 实测 30 → 97）。
+
 ## 许可
 
 MIT。Logo 与品牌资源归作者所有。
