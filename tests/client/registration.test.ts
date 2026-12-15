@@ -17,22 +17,25 @@ it('declares slots+locale and registers the composer dock once', () => {
   )
 })
 
-it('registers settings.section and disposes every registration on unload', () => {
+it('registers the DSHG sidebar entry and page, never a settings section', () => {
   const disposeDock = vi.fn()
-  const disposeSettings = vi.fn()
+  const disposeMain = vi.fn()
+  const disposeRail = vi.fn()
   const disposeBadge = vi.fn()
   const disposeView = vi.fn()
   const disposeLocale = vi.fn()
   const slots = {
     inject: vi.fn((_name: string, cb: () => () => void) => cb()),
     register: vi.fn((options: Record<string, unknown>) =>
-      options.name === 'settings.section'
-        ? disposeSettings
-        : options.name === 'conversation.input.right'
-          ? disposeBadge
-          : options.name === 'conversation.view'
-            ? disposeView
-            : disposeDock),
+      options.name === 'main'
+        ? disposeMain
+        : options.name === 'sidebar.panellist'
+          ? disposeRail
+          : options.name === 'conversation.input.right'
+            ? disposeBadge
+            : options.name === 'conversation.view'
+              ? disposeView
+              : disposeDock),
   }
   let unload: (() => void) | undefined
   const ctx = {
@@ -41,18 +44,25 @@ it('registers settings.section and disposes every registration on unload', () =>
     effect: vi.fn((fn: () => (() => void) | void) => { unload = fn() as (() => void) | undefined }),
   }
   apply(ctx as never)
-  expect(slots.inject).toHaveBeenCalledWith('settings.section', expect.any(Function))
+  expect(slots.inject).not.toHaveBeenCalledWith('settings.section', expect.any(Function))
+  expect(slots.inject).toHaveBeenCalledWith('main', expect.any(Function))
+  expect(slots.inject).toHaveBeenCalledWith('sidebar.panellist', expect.any(Function))
   expect(slots.inject).toHaveBeenCalledWith('conversation.input.right', expect.any(Function))
   expect(slots.inject).toHaveBeenCalledWith('conversation.view', expect.any(Function))
   expect(slots.register).toHaveBeenCalledWith(
-    expect.objectContaining({ name: 'settings.section', id: 'glassbox', order: 40 }),
+    expect.objectContaining({ name: 'main', key: 'dsh-glassbox' }),
+    expect.any(Function),
+  )
+  expect(slots.register).toHaveBeenCalledWith(
+    expect.objectContaining({ name: 'sidebar.panellist', id: 'dsh-glassbox', order: 40 }),
     expect.any(Function),
   )
   expect(unload).toBeTypeOf('function')
   expect(document.querySelector('style[data-dshgb-styles]')).not.toBeNull()
   unload!()
   expect(disposeDock).toHaveBeenCalledTimes(1)
-  expect(disposeSettings).toHaveBeenCalledTimes(1)
+  expect(disposeMain).toHaveBeenCalledTimes(1)
+  expect(disposeRail).toHaveBeenCalledTimes(1)
   expect(disposeBadge).toHaveBeenCalledTimes(1)
   expect(disposeView).toHaveBeenCalledTimes(1)
   expect(disposeLocale).toHaveBeenCalledTimes(1)

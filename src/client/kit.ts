@@ -36,6 +36,39 @@ export interface SlotsLike {
   register(options: Record<string, unknown>, component: unknown): Disposer
 }
 
+/**
+ * The slice of the host client `sessions` service the page reads: the retained
+ * main-view session, exposed as a snapshot + subscription.
+ */
+export interface SessionsServiceLike {
+  list?: {
+    getSnapshot(): { byId: Record<string, { id?: string; retainedBy?: { mainView?: number } } | undefined> }
+    subscribe?(listener: () => void): () => void
+  }
+}
+
+/** The current session id plus a way to follow host changes. */
+export interface SessionSource {
+  get(): string | undefined
+  subscribe(listener: () => void): () => void
+}
+
+/** Resolve the session the main view is retaining, never throwing. */
+export function createSessionSource(service: SessionsServiceLike | undefined): SessionSource {
+  const read = (): string | undefined => {
+    try {
+      const rows = Object.values(service?.list?.getSnapshot().byId ?? {})
+      return rows.find((row) => (row?.retainedBy?.mainView ?? 0) > 0)?.id
+    } catch {
+      return undefined
+    }
+  }
+  return {
+    get: read,
+    subscribe: (listener) => service?.list?.subscribe?.(listener) ?? (() => {}),
+  }
+}
+
 /** The host client context, structurally. */
 export interface ContextLike {
   slots: SlotsLike
@@ -44,4 +77,6 @@ export interface ContextLike {
     bind(ns: string): Translator
   }
   effect(fn: () => Disposer | void, label?: string): void
+  /** Soft service lookup (Cordis). The page reads `sessions` when present. */
+  get?(name: string): unknown
 }

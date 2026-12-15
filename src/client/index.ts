@@ -1,13 +1,14 @@
 import { createElement } from 'react'
-import type { ContextLike, Disposer, SessionSlotProps, Translator } from './kit.ts'
+import { createSessionSource, type ContextLike, type Disposer, type SessionSlotProps, type SessionsServiceLike, type Translator } from './kit.ts'
 import { en, NS, zh } from './locale/index.ts'
 import { createRecordStore, type RecordStore } from './store/records.ts'
 import { createDictionaryStore } from './store/dictionary.ts'
 import { createReceiptStore } from './store/receipts.ts'
 import { createSeamClient } from './store/seams.ts'
 import { createSettingsStore } from './store/settings.ts'
+import { GlassboxPage } from './ui/GlassboxPage.tsx'
+import { GlassboxIcon } from './ui/GlassboxLogo.tsx'
 import { RedactBar } from './ui/RedactBar.tsx'
-import { SettingsSection } from './ui/SettingsSection.tsx'
 import { PrivacyView } from './ui/PrivacyView.tsx'
 import { ShieldBadge } from './ui/ShieldBadge.tsx'
 import { ensureStyles, removeStyles } from './ui/styles.ts'
@@ -18,8 +19,8 @@ export const inject = ['slots', 'locale']
 /** The composer dock slot the detection bar lives in. */
 const DOCK = 'conversation.input.dock'
 
-/** The settings-page slot the options section lives in. */
-const SETTINGS_SECTION = 'settings.section'
+/** The page identity: sidebar entry id and the keyed `main` key. */
+const PANEL_ID = 'dsh-glassbox'
 
 /** The composer toolbar slot just before the send action. */
 const INPUT_RIGHT = 'conversation.input.right'
@@ -73,6 +74,12 @@ function createRecordsFacade(
       const mode = store.get().records
       if (mode === 'persist') return persistent.list(sessionHash)
       if (mode === 'session') return session.list(sessionHash)
+      return []
+    },
+    listAll() {
+      const mode = store.get().records
+      if (mode === 'persist') return persistent.listAll()
+      if (mode === 'session') return session.listAll()
       return []
     },
     markUndone(recordId) {
@@ -150,11 +157,18 @@ export function apply(ctx: ContextLike): void {
         store,
       }),
     )))
-    disposers.push(ctx.slots.inject(SETTINGS_SECTION, () => ctx.slots.register(
-      { name: SETTINGS_SECTION, id: 'glassbox', order: 40, label: () => t('settingsNav'), locale: NS },
-      // A slot component must be a component function; createElement here
-      // returns the element the host renders, not an element type.
-      () => createElement(SettingsSection, { t, store, records, dictionary }),
+    // DSHG is the plugin's own page, beside DSHQ and DSHC: the sidebar lists
+    // it and `main` renders the whole surface. The settings dialog no longer
+    // carries a glassbox section — every control moved into the page.
+    disposers.push(ctx.slots.inject('sidebar.panellist', () => ctx.slots.register(
+      { name: 'sidebar.panellist', id: PANEL_ID, order: 40, label: () => t('nav') },
+      GlassboxIcon,
+    )))
+    const sessions = ctx.get?.('sessions') as SessionsServiceLike | undefined
+    const sessionSource = createSessionSource(sessions)
+    disposers.push(ctx.slots.inject('main', () => ctx.slots.register(
+      { name: 'main', key: PANEL_ID, label: () => t('nav') },
+      () => createElement(GlassboxPage, { t, store, records, dictionary, seams, sessionSource }),
     )))
     return () => {
       for (const dispose of disposers) dispose()

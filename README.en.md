@@ -66,7 +66,7 @@ The session's "Privacy" tab lays every redaction on a timeline, and draws the ho
 
 ## Custom dictionary
 
-Company names, project codenames and internal terms are not in any general rule set. Settings → Glassbox → Custom dictionary adds one; the placeholder carries your note (`【自定义：项目代号】`), and the list imports/exports as JSON.
+Company names, project codenames and internal terms are not in any general rule set. The sidebar's **DSHG → Dictionary** tab adds one; the placeholder carries your note (`【自定义：项目代号】`), and the list imports/exports as JSON.
 
 ## Quick start
 
@@ -83,10 +83,10 @@ dsh plugin --profile <profile> add dsh-glassbox
 From a local tarball:
 
 ```bash
-dsh plugin --profile <profile> add ./dsh-glassbox-0.2.2.tgz
+dsh plugin --profile <profile> add ./dsh-glassbox-0.2.4.tgz
 ```
 
-Fully restart DSH afterwards (on desktop, quit from the tray) so the client bundle loads. Settings live under the account menu → Settings → Glassbox.
+Fully restart DSH afterwards (on desktop, quit from the tray) so the client bundle loads. The entry is **DSHG** in the left sidebar, beside DSHQ and DSHC; the settings dialog no longer carries a Glassbox section.
 
 ## What it detects
 
@@ -146,15 +146,15 @@ They can be installed together: glassbox cleans the draft, gateways cover the eg
 - The client plugin injects only `slots` and `locale`; every slot registration is guarded and unload leaves no residue (`dshq test:contract` passes all 7 checks).
 - Browser half only; the host entry registers one disposable no-op effect so the bundle can mount.
 
-## Settings
+## The DSHG page
 
-Settings → Glassbox:
+**DSHG** in the left sidebar opens the full page, with five tabs:
 
-- Master switch plus 8 category switches (phone / ID card / bank card / API keys & tokens / generic secrets / private keys / connection strings / high entropy).
-- Replacement style (placeholder / mask) and duplicate numbering.
-- High-entropy level (off / hint / include in checks).
-- Record mode (persist / this session only / off) and a two-step clear.
-- Language follows the host.
+- **Overview**: protection ring (categories on), redactions this session, categories covered, records kept, outbound observations, recent records and shortcuts.
+- **Records**: the current session's masked timeline (all sessions when none is retained), filterable by category.
+- **Data flow**: host-observed outbound and tool steps on the same flow graph, with auto-refresh.
+- **Dictionary**: custom terms with JSON import/export.
+- **Settings**: master switch plus 13 category switches (phone / ID card / bank card / crypto address / custom term / email / IP & MAC / other ID / API key / secret / PEM private key / connection string / suspicious key), replacement style (placeholder / mask) and duplicate numbering, high-entropy level (off / hint / include in checks), record mode (persist / this session only / off) with a two-step clear, and the host-observation switch. Language follows the host.
 
 ## Known boundaries
 
@@ -168,7 +168,7 @@ Settings → Glassbox:
 
 ```bash
 npm ci
-npm test          # 50 tests: detector, replacement, components, privacy sentinel, performance
+npm test          # 163 tests: detector, replacement, components, privacy sentinel, page, performance
 npm run typecheck
 npm run build     # lib/index.js + lib/client.js (window.__ModuleLoader__ wrapper)
 node D:/dshq/packages/cli/dist/index.js test:contract --plugin .
@@ -176,10 +176,10 @@ node D:/dshq/packages/cli/dist/index.js test:contract --plugin .
 
 Layout:
 
-- `src/client/index.ts`: registers `conversation.input.dock` (order 20, zero-height seat) and `settings.section`; injects the stylesheet and removes it on unload.
+- `src/client/index.ts`: registers `conversation.input.dock` (order 20, zero-height seat), `main` and `sidebar.panellist` for the DSHG page; injects the stylesheet and removes it on unload.
 - `src/client/detector/`: rule table, checksums, entropy, overlap resolution, replacement builder.
 - `src/client/store/`: settings and masked records (localStorage).
-- `src/client/ui/`: detection card, item rows, settings section, injected stylesheet.
+- `src/client/ui/`: detection card, item rows, the DSHG page (overview / records / flow / dictionary / settings), injected stylesheet.
 - `src/client/kit.ts`: structural host-contract types; no `@deepseek-ai/*` runtime imports.
 
 ### The entry must export `name`

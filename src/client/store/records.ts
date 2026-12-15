@@ -187,6 +187,8 @@ export function createRecordStore(
 ): {
   append(record: Omit<RedactionRecord, 'id' | 'at'>): RedactionRecord
   list(session: string): RedactionRecord[]
+  /** Every kept record, newest first. Callers filter `undone`. */
+  listAll(): RedactionRecord[]
   markUndone(id: string): void
   clear(): void
   /** Number of records currently kept (after load and per-session pruning). */
@@ -214,6 +216,12 @@ export function createRecordStore(
       return records
         .map((rec, index) => ({ rec, index }))
         .filter((slot) => slot.rec.session === session)
+        .sort(compareSlotsNewestFirst)
+        .map((slot) => cloneRecord(slot.rec))
+    },
+    listAll(): RedactionRecord[] {
+      return records
+        .map((rec, index) => ({ rec, index }))
         .sort(compareSlotsNewestFirst)
         .map((slot) => cloneRecord(slot.rec))
     },

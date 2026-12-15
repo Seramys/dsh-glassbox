@@ -52,7 +52,7 @@ afterEach(() => {
 it('clears records through the real facade and reports its count', () => {
   const find = registerPlugin()
   const Dock = find('conversation.input.dock').component
-  const Section = find('settings.section').component
+  const Page = find('main').component
 
   const state = { draft: '电话 13800138001', draftRev: 1, occurrences: [], phase: 'plain' }
   const setDraft = vi.fn((text: string) => {
@@ -70,7 +70,8 @@ it('clears records through the real facade and reports its count', () => {
   fireEvent.click(screen.getByText('dock.applyOne'))
   expect(setDraft).toHaveBeenCalledTimes(1)
 
-  const section = render(createElement(Section, {}))
+  render(createElement(Page, {}))
+  fireEvent.click(screen.getByRole('tab', { name: /page.tab.settings/ }))
   fireEvent.click(screen.getByLabelText('settings.clearRecords'))
   fireEvent.click(screen.getByLabelText('settings.clearConfirm'))
   expect(screen.getByText('settings.cleared (1)')).toBeTruthy()

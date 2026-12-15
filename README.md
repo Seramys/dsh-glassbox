@@ -66,7 +66,7 @@ glassbox 把同一件事往前挪了一步——挪到输入框：
 
 ## 自定义词典
 
-公司名、项目代号、内部术语不在通用规则里。设置 → 玻璃盒 → 自定义词典，加一条即可；命中的占位符会带上你的备注（`【自定义：项目代号】`），支持 JSON 导入导出。
+公司名、项目代号、内部术语不在通用规则里。左侧栏 **DSHG → 词典** 加一条即可；命中的占位符会带上你的备注（`【自定义：项目代号】`），支持 JSON 导入导出。
 
 ## 三步上手
 
@@ -83,10 +83,10 @@ dsh plugin --profile <profile> add dsh-glassbox
 本地 tarball：
 
 ```bash
-dsh plugin --profile <profile> add ./dsh-glassbox-0.2.2.tgz
+dsh plugin --profile <profile> add ./dsh-glassbox-0.2.4.tgz
 ```
 
-安装后完全重启 DSH（桌面端需从托盘退出）以加载客户端 bundle。设置入口在「账号菜单 → 设置 → 玻璃盒」。
+安装后完全重启 DSH（桌面端需从托盘退出）以加载客户端 bundle。入口在左侧栏的 **DSHG**，与 DSHQ、DSHC 并列；设置弹窗里不再有玻璃盒分节。
 
 ## 检测范围
 
@@ -146,15 +146,15 @@ dsh plugin --profile <profile> add ./dsh-glassbox-0.2.2.tgz
 - 客户端插件只依赖 `slots` 与 `locale`；所有 slot 注册做存在性守卫，卸载无残留（`dshq test:contract` 7 项全过）。
 - 纯浏览器半边；宿主入口只注册一个可回收的空 effect，便于 bundle 挂载。
 
-## 设置
+## DSHG 页面
 
-设置 → 玻璃盒：
+左侧栏 **DSHG** 打开完整页面，五个页签：
 
-- 总开关与 8 个分类开关（手机号 / 身份证 / 银行卡 / API Key 与令牌 / 通用密钥 / 私钥 / 连接串 / 高熵疑似）。
-- 替换样式（占位符 / 遮罩）与同类编号。
-- 高熵级别（关闭 / 仅提示 / 参与勾选）。
-- 记录模式（持久化 / 仅本次会话 / 关闭）与清除记录（两步确认）。
-- 语言跟随宿主。
+- **概览**：保护状态环（已启用类别）、本会话脱敏次数、覆盖类别、留存记录、出网观测、最近记录与快捷入口。
+- **记录**：当前会话的掩码记录时间线（无会话时显示全部），可按类别筛选。
+- **数据流**：宿主观测到的出网与工具环节，复用隐私数据流图；支持自动刷新。
+- **词典**：自定义词条管理，JSON 导入导出。
+- **设置**：总开关与 13 个分类开关（手机号 / 身份证 / 银行卡 / 加密地址 / 自定义词条 / 邮箱 / IP 与 MAC / 其它证件 / API Key / 密钥 / PEM 私钥 / 连接串 / 疑似密钥）、替换样式（占位符 / 遮罩）与同类编号、高熵级别（关闭 / 仅提示 / 参与勾选）、记录模式（持久化 / 仅本次会话 / 关闭）与清除记录（两步确认）、Host 观测开关。语言跟随宿主。
 
 ## 已知边界
 
@@ -168,7 +168,7 @@ dsh plugin --profile <profile> add ./dsh-glassbox-0.2.2.tgz
 
 ```bash
 npm ci
-npm test          # 50 个测试：检测、替换、组件、隐私哨兵、性能
+npm test          # 163 个测试：检测、替换、组件、隐私哨兵、页面、性能
 npm run typecheck
 npm run build     # lib/index.js + lib/client.js（window.__ModuleLoader__ 包装）
 node D:/dshq/packages/cli/dist/index.js test:contract --plugin .
@@ -176,10 +176,10 @@ node D:/dshq/packages/cli/dist/index.js test:contract --plugin .
 
 结构：
 
-- `src/client/index.ts`：注册 `conversation.input.dock`（order 20，零高度 seat）与 `settings.section`；注入样式并在卸载时回收。
+- `src/client/index.ts`：注册 `conversation.input.dock`（order 20，零高度 seat）、`main` 与 `sidebar.panellist`（DSHG 整页）；注入样式并在卸载时回收。
 - `src/client/detector/`：规则表、校验位、熵、重叠裁决、替换构造。
 - `src/client/store/`：设置与掩码记录（localStorage）。
-- `src/client/ui/`：检测卡、条目行、设置页、注入式样式表。
+- `src/client/ui/`：检测卡、条目行、DSHG 页面（概览 / 记录 / 数据流 / 词典 / 设置）、注入式样式表。
 - `src/client/kit.ts`：宿主契约的结构性类型，运行时不 import 任何 `@deepseek-ai/*`。
 
 ### 入口必须导出 `name`

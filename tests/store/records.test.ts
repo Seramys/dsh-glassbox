@@ -146,3 +146,15 @@ it('counts loaded and appended records and reflects pruning', () => {
   for (let i = 0; i < 200; i++) store.append({ session: 'h1', via: 'replace', items: [] })
   expect(store.count()).toBe(200)
 })
+
+it('lists every session newest first and returns clones', () => {
+  let tick = 0
+  const store = createRecordStore(null, { now: () => ++tick, id: () => `r${tick}` })
+  store.append({ session: 'a', via: 'replace', items: [] })
+  store.append({ session: 'b', via: 'copy', items: [] })
+  store.append({ session: 'a', via: 'replace', items: [] })
+  const all = store.listAll()
+  expect(all.map((record) => record.id)).toEqual(['r2', 'r1', 'r0'])
+  all[0]!.via = 'copy'
+  expect(store.listAll()[0]!.via).toBe('replace')
+})

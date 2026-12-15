@@ -1,7 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { createElement, type ComponentType } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { apply } from '../../src/client/index.ts'
 import { createRecordStore } from '../../src/client/store/records.ts'
 import { createSettingsStore } from '../../src/client/store/settings.ts'
 import { SettingsSection } from '../../src/client/ui/SettingsSection.tsx'
@@ -100,33 +98,3 @@ it('reflects external settings changes', () => {
   expect((screen.getByLabelText('settings.styleMask') as HTMLInputElement).checked).toBe(true)
 })
 
-it('registers settings.section as a renderable component function', () => {
-  const entries: Array<{ options: Record<string, unknown>; component: unknown }> = []
-  const ctx = {
-    effect(fn: () => () => void) {
-      fn()
-    },
-    slots: {
-      inject(_name: string, cb: () => () => void) {
-        cb()
-        return () => {}
-      },
-      register(options: Record<string, unknown>, component: unknown) {
-        entries.push({ options, component })
-        return () => {}
-      },
-    },
-  }
-
-  apply(ctx as never)
-
-  const dock = entries.find((entry) => entry.options.name === 'conversation.input.dock')
-  const section = entries.find((entry) => entry.options.name === 'settings.section')
-  expect(dock).toBeDefined()
-  expect(typeof dock?.component).toBe('function')
-  expect(section).toBeDefined()
-  expect(typeof section?.component).toBe('function')
-
-  render(createElement(section?.component as ComponentType, {}))
-  expect(screen.getByText('settings.title')).toBeTruthy()
-})
