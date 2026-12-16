@@ -142,7 +142,7 @@ dsh plugin --profile <profile> add ./dsh-glassbox-0.2.4.tgz
 
 ## 兼容性
 
-- DSH `>=0.2.2-rc.3 <0.3.0`；在 0.2.2-rc.5 桌面端与 Web 端实测。
+- DSH `>=0.2.0-rc.1`（不设上限）；在 0.2.2-rc.5 桌面端与 Web 端实测，0.3.0-rc.2 待测。
 - 客户端插件只依赖 `slots` 与 `locale`；所有 slot 注册做存在性守卫，卸载无残留（`dshq test:contract` 7 项全过）。
 - 纯浏览器半边；宿主入口只注册一个可回收的空 effect，便于 bundle 挂载。
 

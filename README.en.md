@@ -142,7 +142,7 @@ They can be installed together: glassbox cleans the draft, gateways cover the eg
 
 ## Compatibility
 
-- DSH `>=0.2.2-rc.3 <0.3.0`; tested on 0.2.2-rc.5 desktop and web.
+- DSH `>=0.2.0-rc.1` (no upper bound); tested on 0.2.2-rc.5 desktop and web, 0.3.0-rc.2 pending.
 - The client plugin injects only `slots` and `locale`; every slot registration is guarded and unload leaves no residue (`dshq test:contract` passes all 7 checks).
 - Browser half only; the host entry registers one disposable no-op effect so the bundle can mount.
 

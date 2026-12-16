@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.5 — 2026-12-16
+
+### 变更
+
+- **去掉 DSH 版本上限**：`engines.dsh` 由 `>=0.2.2-rc.3 <0.3.0` 改为 `>=0.2.0-rc.1`，
+  不再限制上界。逐版核对过客户端槽位：`sidebar.panellist` 在 0.2.0-rc.1 起就有，
+  `conversation.input.dock` / `conversation.input.right` / `conversation.view` 在
+  0.2.0-rc.1 起就有，`main` 由 layout 包从 0.2.0-rc.1 起渲染；0.3.0-rc.2 的槽位名
+  与 0.2 逐字一致，locale 服务的 `register` / `bind` 签名也没有变化。
+
 ## 0.2.4 — 2026-12-15
 
 ### 新增
