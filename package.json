@@ -107,7 +107,6 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "rules:stats": "node --experimental-strip-types scripts/rule-stats.mjs",
-    "rules:build": "node scripts/build-gitleaks-rules.mjs",
-    "prepare": "tsdown"
+    "rules:build": "node scripts/build-gitleaks-rules.mjs"
   }
 }
