@@ -18,6 +18,7 @@ import { DictionarySection } from './DictionarySection.tsx'
 import { GlassboxLogo } from './GlassboxLogo.tsx'
 import { PrivacyFlow } from './PrivacyFlow.tsx'
 import { SettingsSection } from './SettingsSection.tsx'
+import { useUpdateController, type UpdateController } from './useUpdateController.ts'
 
 /** Page tabs, in the order the rail lists them. */
 type PageId = 'overview' | 'records' | 'flow' | 'dictionary' | 'settings'
@@ -372,6 +373,7 @@ export function GlassboxPage({
   sessionSource,
 }: GlassboxPageProps): JSX.Element {
   const [page, setPage] = useState<PageId>('overview')
+  const update = useUpdateController(t)
   const sessionId = useSyncExternalStore(
     sessionSource?.subscribe ?? noSubscribe,
     sessionSource?.get ?? noSession,
@@ -399,7 +401,7 @@ export function GlassboxPage({
       case 'settings':
         return (
           <div className="dshgb-page-card">
-            <SettingsSection t={t} store={store} records={records} />
+            <SettingsSection t={t} store={store} records={records} update={update} />
           </div>
         )
     }
@@ -408,12 +410,15 @@ export function GlassboxPage({
   return (
     <div className="dshgb-page dshgb-scope">
       <header className="dshgb-page-head">
-        <div className="dshgb-page-brand">
-          <span className="dshgb-page-mark" aria-hidden="true"><GlassboxLogo size={26} /></span>
-          <div className="dshgb-page-titlewrap">
-            <h1 className="dshgb-page-title">{t('page.title')}</h1>
-            <span className="dshgb-page-sub">{t('page.subtitle')}</span>
+        <div className="dshgb-page-headtop">
+          <div className="dshgb-page-brand">
+            <span className="dshgb-page-mark" aria-hidden="true"><GlassboxLogo size={26} /></span>
+            <div className="dshgb-page-titlewrap">
+              <h1 className="dshgb-page-title">{t('page.title')}</h1>
+              <span className="dshgb-page-sub">{t('page.subtitle')}</span>
+            </div>
           </div>
+          <UpdateButton t={t} update={update} />
         </div>
         <nav className="dshgb-page-tabs" role="tablist" aria-label={t('page.title')}>
           {TABS.map((id) => (
@@ -437,4 +442,64 @@ export function GlassboxPage({
       </div>
     </div>
   )
+}
+
+/**
+ * The header's update affordance.
+ *
+ * Three states, and never a fourth:
+ * - nothing newer → nothing rendered, so an up-to-date install has a quiet header;
+ * - a newer version exists → the "更新" pill;
+ * - an install is running → a live pill that stays until the page reloads,
+ *   carrying the stage's own copy, the measured percentage and the transfer rate.
+ */
+function UpdateButton({ t, update }: { t: Translator; update: UpdateController }): JSX.Element | null {
+  const progress = update.progress
+  const busy = update.updating && progress !== null
+  if (busy) {
+    const percent = Math.max(4, Math.min(100, Math.round(progress.percent)))
+    const stage = progress.stage
+    const label = stage === 'restart'
+      ? t('update.restarting')
+      : stage === 'install'
+        ? `${t('update.installing')} ${percent}%`
+        : stage === 'verify'
+          ? `${t('update.verifying')} ${percent}%`
+          : `${t('update.downloading')} ${percent}%`
+    const rate = stage === 'download' && progress.bytesPerSecond !== undefined
+      ? ` · ${formatRate(progress.bytesPerSecond)}`
+      : ''
+    return (
+      <div
+        className="dshgb-update dshgb-update-busy"
+        role="status"
+        aria-live="polite"
+        title={progress.message}
+      >
+        <span className="dshgb-update-fill" style={{ width: `${percent}%` }} aria-hidden="true" />
+        <span className="dshgb-update-spin" aria-hidden="true" />
+        <span className="dshgb-update-label">{label}{rate}</span>
+      </div>
+    )
+  }
+  if (update.info === null) return null
+  return (
+    <button
+      type="button"
+      className="dshgb-update"
+      onClick={() => { void update.run() }}
+      title={t('update.tip').replace('{latest}', update.info.latest)}
+    >
+      <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+        <path d="M8 12.5V4M8 4 4.6 7.4M8 4l3.4 3.4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <span>{t('update.button')}</span>
+    </button>
+  )
+}
+
+/** Bytes per second as KB/s or MB/s. */
+function formatRate(bytes: number): string {
+  if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB/s`
+  return `${Math.max(1, Math.round(bytes / 1024))} KB/s`
 }

@@ -83,7 +83,7 @@ dsh plugin --profile <profile> add dsh-glassbox
 本地 tarball：
 
 ```bash
-dsh plugin --profile <profile> add ./dsh-glassbox-0.2.4.tgz
+dsh plugin --profile <profile> add ./dsh-glassbox-0.3.3.tgz
 ```
 
 安装后完全重启 DSH（桌面端需从托盘退出）以加载客户端 bundle。入口在左侧栏的 **DSHG**，与 DSHQ、DSHC 并列；设置弹窗里不再有玻璃盒分节。
@@ -145,6 +145,16 @@ dsh plugin --profile <profile> add ./dsh-glassbox-0.2.4.tgz
 - DSH `>=0.2.0-rc.1`（不设上限）；在 0.2.2-rc.5 桌面端与 Web 端实测，0.3.0-rc.2 待测。
 - 客户端插件只依赖 `slots` 与 `locale`；所有 slot 注册做存在性守卫，卸载无残留（`dshq test:contract` 7 项全过）。
 - 纯浏览器半边；宿主入口只注册一个可回收的空 effect，便于 bundle 挂载。
+
+## 更新
+
+插件自己检查 npm 上的新版本，不等插件市场刷新目录。
+
+- 有新版本时，**DSHG 页面右上角**出现「↑ 更新」按钮；点击后直接下载并安装到当前
+  profile，进度条实时显示百分比与下载速率，安装完成后提示「已更新，正在重启插件」。
+- **设置 → 关于**里可以随时「检查更新」，也能看到当前版本、安装方式与包名。
+- 更新成功后按钮立刻消失；已安装的版本会记下来，运行中的旧 bundle 不会再把同一个
+  版本报成新版本。
 
 ## DSHG 页面
 

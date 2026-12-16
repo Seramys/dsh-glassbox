@@ -14,7 +14,8 @@
 import { scanDraft } from './client/detector/engine.ts'
 import type { Category, DetectOptions } from './client/detector/types.ts'
 import { createSeamLog, observeEvent, type SeamObservation } from './host/seams.ts'
-import { registerSeamsRoute } from './host/routes.ts'
+import { registerSeamsRoute, registerUpdateRoutes } from './host/routes.ts'
+import { applyUpdate, checkForUpdate, getUpdateProgress } from './host/update.ts'
 import { DEFAULT_SETTINGS } from './client/store/settings.ts'
 
 /** Structural shapes: the host types live in packages this one does not bundle. */
@@ -164,6 +165,18 @@ export function apply(ctx: HostContextLike): void {
         const webServer = ctx.webServer as never
         disposers.push(
           registerSeamsRoute({ webServer }, { list: seams.list, ensure }),
+        )
+        // Self-update: the marketplace refreshes nightly, so the page asks npm
+        // directly and installs into this copy's own profile.
+        disposers.push(
+          registerUpdateRoutes({ webServer }, {
+            check: (force) => checkForUpdate({ force }),
+            progress: () => getUpdateProgress(),
+            apply: async () => {
+              const info = await checkForUpdate({ force: true })
+              return applyUpdate(info)
+            },
+          }),
         )
       }
 

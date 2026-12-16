@@ -1085,6 +1085,100 @@ body[data-ds-dark-theme] .dshgb-bar {
 .dshgb-dictionary-io { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .dshgb-dictionary-count { margin-left: auto; color: var(--dshgb-muted); font-size: 11px; }
 
+/* ---- Header update affordance ------------------------------------------- */
+.dshgb-page-headtop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+}
+/* Nothing renders without a newer version, so the pill is only ever visible
+   when it has something to say. */
+.dshgb-update {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  height: 26px;
+  padding: 0 11px;
+  border: 1px solid color-mix(in oklch, var(--dshgb-accent) 30%, transparent);
+  border-radius: 999px;
+  background: var(--dshgb-tint);
+  color: var(--dshgb-accent-ink);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.dshgb-update:hover { border-color: var(--dshgb-accent); }
+.dshgb-update:focus-visible { outline: 2px solid var(--dshgb-accent); outline-offset: 2px; }
+.dshgb-update svg { display: block; flex: none; }
+.dshgb-update-busy { cursor: default; }
+.dshgb-update-busy:hover { border-color: color-mix(in oklch, var(--dshgb-accent) 30%, transparent); }
+/* The fill sits behind the label so the percentage stays readable. */
+.dshgb-update-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--dshgb-accent);
+  opacity: 0.18;
+  transition: width 0.5s ease;
+  pointer-events: none;
+}
+.dshgb-update-label { position: relative; font-variant-numeric: tabular-nums; }
+
+/* ---- About block --------------------------------------------------------- */
+.dshgb-about { position: relative; }
+.dshgb-about-rows { margin: 0 0 10px; display: grid; gap: 6px; }
+.dshgb-about-rows > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12.5px;
+}
+.dshgb-about-rows dt { color: var(--dshgb-muted); }
+.dshgb-about-rows dd { margin: 0; text-align: right; }
+.dshgb-about-version { display: inline-flex; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.dshgb-about-percent { color: var(--dshgb-accent-ink); font-size: 10.5px; font-weight: 700; }
+.dshgb-about-progress {
+  position: relative;
+  margin-bottom: 10px;
+  height: 22px;
+  border-radius: 6px;
+  background: color-mix(in oklch, var(--dshgb-muted) 12%, transparent);
+  overflow: hidden;
+}
+.dshgb-about-progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: color-mix(in oklch, var(--dshgb-accent) 35%, transparent);
+  transition: width 0.5s ease;
+}
+.dshgb-about-progress-text {
+  position: relative;
+  display: block;
+  padding: 4px 8px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--dshgb-ink);
+}
+.dshgb-about-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.dshgb-about-update {
+  border-color: var(--dshgb-accent);
+  background: var(--dshgb-accent);
+  color: #fff;
+  font-weight: 600;
+}
+.dshgb-about-update:hover { background: color-mix(in oklch, var(--dshgb-accent) 88%, #000); }
+.dshgb-about-update[disabled] { opacity: 0.6; }
+.dshgb-about-message { margin: 8px 0 0; color: var(--dshgb-muted); font-size: 11.5px; }
+
 /* ---- Settings section -------------------------------------------------- */
 .dshgb-settings {
   display: flex;

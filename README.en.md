@@ -83,7 +83,7 @@ dsh plugin --profile <profile> add dsh-glassbox
 From a local tarball:
 
 ```bash
-dsh plugin --profile <profile> add ./dsh-glassbox-0.2.4.tgz
+dsh plugin --profile <profile> add ./dsh-glassbox-0.3.3.tgz
 ```
 
 Fully restart DSH afterwards (on desktop, quit from the tray) so the client bundle loads. The entry is **DSHG** in the left sidebar, beside DSHQ and DSHC; the settings dialog no longer carries a Glassbox section.
@@ -145,6 +145,19 @@ They can be installed together: glassbox cleans the draft, gateways cover the eg
 - DSH `>=0.2.0-rc.1` (no upper bound); tested on 0.2.2-rc.5 desktop and web, 0.3.0-rc.2 pending.
 - The client plugin injects only `slots` and `locale`; every slot registration is guarded and unload leaves no residue (`dshq test:contract` passes all 7 checks).
 - Browser half only; the host entry registers one disposable no-op effect so the bundle can mount.
+
+## Updates
+
+The plugin checks npm for a newer release itself, without waiting for the
+marketplace catalogue to refresh.
+
+- When one exists, an **Update** pill appears at the top right of the DSHG page.
+  Clicking it downloads and installs into the current profile; the pill shows the
+  measured percentage and transfer rate, then "Updated — restarting the plugin".
+- **Settings → About** offers a manual check and shows the current version,
+  install kind and package name.
+- The pill disappears as soon as the install succeeds, and the installed version
+  is remembered so the still-running old bundle cannot offer it again.
 
 ## The DSHG page
 

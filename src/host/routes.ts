@@ -1,19 +1,25 @@
 /**
- * The host's read-only route: `GET /dsh-glassbox/api/seams?session=<id>`.
+ * The host's routes.
  *
- * ## Why a route at all
+ * `GET  /dsh-glassbox/api/seams?session=<id>` — the seam counts (read only).
+ * `GET  /dsh-glassbox/api/update`               — current + latest version.
+ * `GET  /dsh-glassbox/api/update/progress`      — live update state.
+ * `POST /dsh-glassbox/api/update/apply`         — start an update.
  *
- * The client cannot see the host's memory, and the seam log lives there. A
- * same-origin route is the smallest channel that carries it: loopback, GET
- * only, no body, no mutation, no query beyond the session id.
+ * ## Why routes at all
+ *
+ * The client cannot see the host's memory (the seam log lives there) and cannot
+ * read its own version from npm without a CORS hop. A same-origin route is the
+ * smallest channel that carries both: loopback, no body on reads, and the only
+ * mutation is the update POST.
  *
  * ## Fence
  *
- * A third-party route does not inherit the harness `/api` trust check, so this
- * one repeats both halves of it: the Host must be a loopback name (a rebound
- * page carries the attacker's domain in Host), and an Origin, when present,
- * must match the Host (a cross-site page attaches one). Reads are all this
- * route serves, so there is no write path to guard more strictly.
+ * A third-party route does not inherit the harness `/api` trust check, so these
+ * repeat both halves of it: the Host must be a loopback name (a rebound page
+ * carries the attacker's domain in Host), and an Origin, when present, must
+ * match the Host (a cross-site page attaches one). The update POST is the only
+ * write, so it gets the strictest treatment: the same fence plus POST only.
  */
 
 /** The request facts the handler reads. */
@@ -42,8 +48,11 @@ export interface SeamSource {
   ensure?(sessionId: string): void
 }
 
-/** Route path; kept exported so the client and tests share one literal. */
+/** Route paths; kept exported so the client and tests share one literal. */
 export const SEAMS_PATH = '/dsh-glassbox/api/seams'
+export const UPDATE_PATH = '/dsh-glassbox/api/update'
+export const UPDATE_PROGRESS_PATH = '/dsh-glassbox/api/update/progress'
+export const UPDATE_APPLY_PATH = '/dsh-glassbox/api/update/apply'
 
 /** Loopback hostnames a browser can legitimately use. */
 const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]', '::1'])
@@ -118,6 +127,53 @@ export function handleSeams(request: RouteRequest, source: SeamSource): { status
 }
 
 /**
+ * The update endpoints, as one pure request→response function.
+ *
+ * Reads (`update`, `update/progress`) answer JSON to a GET; the mutation
+ * (`update/apply`) answers 202 immediately and reports through `progress`, so
+ * the page never holds a request open for the length of an install.
+ */
+export interface UpdateApi {
+  check(force: boolean): Promise<unknown> | unknown
+  progress(): unknown
+  apply(): Promise<unknown> | unknown
+}
+
+export function handleUpdate(
+  request: RouteRequest,
+  api: UpdateApi,
+): { status: number; body: unknown } | Promise<{ status: number; body: unknown }> {
+  const method = (request.method ?? 'GET').toUpperCase()
+  if (!hostAllowed(request) || !originAllowed(request)) {
+    return { status: 403, body: { error: 'forbidden' } }
+  }
+  let path: string
+  let force = false
+  try {
+    const url = new URL(request.url ?? '/', 'http://localhost')
+    path = url.pathname
+    force = url.searchParams.get('force') === '1'
+  } catch {
+    return { status: 400, body: { error: 'bad_request' } }
+  }
+  if (path === UPDATE_PATH) {
+    if (method !== 'GET') return { status: 405, body: { error: 'method_not_allowed' } }
+    return Promise.resolve(api.check(force)).then((info) => ({ status: 200, body: info }))
+  }
+  if (path === UPDATE_PROGRESS_PATH) {
+    if (method !== 'GET') return { status: 405, body: { error: 'method_not_allowed' } }
+    return { status: 200, body: api.progress() }
+  }
+  if (path === UPDATE_APPLY_PATH) {
+    if (method !== 'POST') return { status: 405, body: { error: 'method_not_allowed' } }
+    // 202: the install runs in the background; the page polls progress.
+    void Promise.resolve(api.apply()).catch(() => {})
+    return { status: 202, body: { started: true } }
+  }
+  return { status: 404, body: { error: 'not_found' } }
+}
+
+/**
  * The host adapter: registers one exact GET route and returns its disposer.
  *
  * The caller owns the effect. Registration used to create its own effect here,
@@ -141,4 +197,35 @@ export function registerSeamsRoute(
     json(res, status, body)
   }
   return host.webServer.register({ kind: 'exact', path: SEAMS_PATH, handler })
+}
+
+/** Registers the three update routes; returns one disposer for all of them. */
+export function registerUpdateRoutes(
+  host: {
+    webServer: {
+      register(options: {
+        kind: 'exact'
+        path: string
+        handler: (req: RouteRequest, res: RouteResponse) => void | Promise<void>
+      }): () => void
+    }
+  },
+  api: UpdateApi,
+): () => void {
+  const make = (path: string) => async (req: RouteRequest, res: RouteResponse): Promise<void> => {
+    try {
+      const { status, body } = await handleUpdate(req, api)
+      json(res, status, body)
+    } catch (error) {
+      json(res, 500, { error: 'internal', message: error instanceof Error ? error.message : String(error) })
+    }
+  }
+  const disposers = [
+    host.webServer.register({ kind: 'exact', path: UPDATE_PATH, handler: make(UPDATE_PATH) }),
+    host.webServer.register({ kind: 'exact', path: UPDATE_PROGRESS_PATH, handler: make(UPDATE_PROGRESS_PATH) }),
+    host.webServer.register({ kind: 'exact', path: UPDATE_APPLY_PATH, handler: make(UPDATE_APPLY_PATH) }),
+  ]
+  return () => {
+    for (const dispose of disposers) dispose()
+  }
 }
