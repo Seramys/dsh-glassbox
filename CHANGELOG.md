@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.6 — 2026-12-16
+
+### 修复
+
+- **从 GitHub 源码安装后插件无法加载**：`lib/` 在 `.gitignore` 里，仓库不带构建产物，
+  而 `package.json` 又没有 `prepare` 脚本，于是 `dsh plugin add github:Seramys/dsh-glassbox`
+  装完没有 `lib/index.js`，启动时报 `Cannot find module ... lib/index.js`。
+  现在加了 `"prepare": "tsdown"`，pnpm/npm 从 git 安装时会自动构建。
+
 ## 0.2.5 — 2026-12-16
 
 ### 变更
