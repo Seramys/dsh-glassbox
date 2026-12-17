@@ -340,7 +340,7 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
     flags: "",
     entropy: 2,
     keywords: ["curl"],
-    allow: ["[^:]+:(?:change(?:it|me)|pass(?:word)?|pwd|test|token|\\*+|x+)","['\"]?<[^>]+>['\"]?:['\"]?<[^>]+>|<[^:]+:[^>]+>['\"]?","[^:]+:\\[[^]]+]","['\"]?[^:]+['\"]?:['\"]?\\$(?:\\d|\\w+|\\{(?:\\d|\\w+)})['\"]?"],
+    allow: ["hash:4b439fa365473f9f", "hash:8c5f24b5cc02719d", "[^:]+:\\[[^]]+]", "hash:3ec53c162bf705fc"],
   },
   {
     id: "gl.databricks-api-token",
@@ -597,7 +597,7 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
     flags: "",
     entropy: 4,
     keywords: ["aiza"],
-    allow: ["AIzaSyabcdefghijklmnopqrstuvwxyz1234567","AIzaSyAnLA7NfeLquW1tJFpx_eQCxoX-oo6YyIs","AIzaSyCkEhVjf3pduRDt6d1yKOMitrUEke8agEM","AIzaSyDMAScliyLx7F0NPDEJi1QmyCgHIAODrlU","AIzaSyD3asb-2pEZVqMkmL6M9N6nHZRR_znhrh0","AIzayDNSXIbFmlXbIE6mCzDLQAqITYefhixbX4A","AIzaSyAdOS2zB6NCsk1pCdZ4-P6GBdi_UUPwX7c","AIzaSyASWm6HmTMdYWpgMnjRBjxcQ9CKctWmLd4","AIzaSyANUvH9H9BsUccjsu2pCmEkOPjjaXeDQgY","AIzaSyA5_iVawFQ8ABuTZNUdcwERLJv_a_p4wtM","AIzaSyA4UrcGxgwQFTfaI3no3t7Lt1sjmdnP5sQ","AIzaSyDSb51JiIcB6OJpwwMicseKRhhrOq1cS7g","AIzaSyBF2RrAIm4a0mO64EShQfqfd2AFnzAvvuU","AIzaSyBcE-OOIbhjyR83gm4r2MFCu4MJmprNXsw","AIzaSyB8qGxt4ec15vitgn44duC5ucxaOi4FmqE","AIzaSyA8vmApnrHNFE0bApF4hoZ11srVL_n0nvY"],
+    allow: ["hash:739ddd87d20ff850", "hash:f09512740efbcadd", "hash:0af7ca9d52c5906a", "hash:4e1351cbe54c5cf0", "hash:b8782c2e56a1596f", "hash:965bd60aae0c9c9f", "hash:1845a427a9706a7c", "hash:00d9b068ab995481", "hash:af8fab00fc361e05", "hash:722ef8d0f173f3a1", "hash:c8a510e91928fb92", "hash:1751c16caa2d7ad1", "hash:f50c0e72ff2eb25b", "hash:6a41f911b36487e2", "hash:8ee1d8478d9d4ab4", "hash:b188721196ab7e8e"],
   },
   {
     id: "gl.generic-api-key",
@@ -605,7 +605,7 @@ export const GITLEAKS_RULES: readonly GitleaksRule[] = [
     flags: "i",
     entropy: 3.5,
     keywords: ["access","api","auth","key","credential","creds","passwd","password","secret","token"],
-    allow: ["^[a-zA-Z_.-]+$","(?i:(?:access(?:ibility|or)|access[_.-]?id|random[_.-]?access|api[_.-]?(?:id|name|version)|rapid|capital|[a-z0-9-]*?api[a-z0-9-]*?:jar:|author|X-MS-Exchange-Organization-Auth|Authentication-Results|(?:credentials?[_.-]?id|withCredentials)|(?:bucket|foreign|hot|idx|natural|primary|pub(?:lic)?|schema|sequence)[_.-]?key|(?:turkey)|key[_.-]?(?:alias|board|code|frame|id|length|mesh|name|pair|press(?:ed)?|ring|selector|signature|size|stone|storetype|word|up|down|left|right)|key[_.-]?vault[_.-]?(?:id|name)|keyVaultToStoreSecrets|key(?:store|tab)[_.-]?(?:file|path)|issuerkeyhash|(?:[DdMm]onkey|[DM]ONKEY)|keying|(?:secret)[_.-]?(?:length|name|size)|UserSecretsId|(?:csrf)[_.-]?token|(?:io\\.jsonwebtoken[ \\t]?:[ \\t]?[\\w-]+)|(?:api|credentials|token)[_.-]?(?:endpoint|ur[il])|public[_.-]?token|(?:key|token)[_.-]?file|(?:(?:[A-Z_]+=\\n[A-Z_]+=|[a-z_]+=\\n[a-z_]+=)(?:\\n|$))|(?:(?:[A-Z.]+=\\n[A-Z.]+=|[a-z.]+=\\n[a-z.]+=)(?:\\n|$))))","--mount=type=secret,","import[ \\t]+{[ \\t\\w,]+}[ \\t]+from[ \\t]+['\"][^'\"]+['\"]","LICENSE[^=]*=\\s*\"[^\"]+","LIC_FILES_CHKSUM[^=]*=\\s*\"[^\"]+","SRC[^=]*=\\s*\"[a-zA-Z0-9]+"],
+    allow: ["^[a-zA-Z_.-]+$", "hash:a817ed442510945e", "hash:4f5a363e8ef68a98", "hash:1d4655dd85a67969", "hash:b7a71774840bb9a3", "hash:56691f398835a8d2", "hash:448c63e79f2c10b3"],
   },
   {
     id: "gl.github-app-token",

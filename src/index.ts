@@ -11,11 +11,13 @@
  * (the observation simply has no reader), and the plugin unloads clean.
  */
 
+import { homedir } from 'node:os'
+import { join } from 'node:path'
 import { scanDraft } from './client/detector/engine.ts'
 import type { Category, DetectOptions } from './client/detector/types.ts'
 import { createSeamLog, observeEvent, type SeamObservation } from './host/seams.ts'
-import { registerSeamsRoute, registerUpdateRoutes } from './host/routes.ts'
-import { applyUpdate, checkForUpdate, getUpdateProgress } from './host/update.ts'
+import { registerSeamsRoute, registerSeamSessionsRoute, registerUpdateRoutes, registerInfoRoute } from './host/routes.ts'
+import { applyUpdate, checkForUpdate, diagnosticsInfo, getUpdateProgress } from './host/update.ts'
 import { DEFAULT_SETTINGS } from './client/store/settings.ts'
 
 /** Structural shapes: the host types live in packages this one does not bundle. */
@@ -69,6 +71,21 @@ export const inject = ['webServer', 'sessions']
 /** How many trailing events of an existing session are folded on load. */
 const REPLAY_EVENTS = 2000
 
+/**
+ * Where the seam log persists across host restarts.
+ *
+ * `DSH_GLASSBOX_SEAMS` wins, then `DSH_HOME`, then `~/.dsh`. Tests run with
+ * `VITEST` set and stay memory-only so they never touch the real home.
+ */
+function seamLogFile(): string | undefined {
+  if (process.env.VITEST !== undefined) return undefined
+  const explicit = process.env.DSH_GLASSBOX_SEAMS?.trim()
+  if (explicit !== undefined && explicit !== '') return explicit
+  const home = process.env.DSH_HOME?.trim()
+  const base = home !== undefined && home !== '' ? home : join(homedir(), '.dsh')
+  return join(base, 'dsh-glassbox-seams.json')
+}
+
 /** Host-side observation is opt-out by leaving the settings default alone. */
 const HOST_OPTIONS: DetectOptions = {
   categories: DEFAULT_SETTINGS.categories,
@@ -83,7 +100,7 @@ export function apply(ctx: HostContextLike): void {
   // never came back to active. One effect means one dispose, one re-register.
   ctx.effect?.(
     () => {
-      const seams = createSeamLog()
+      const seams = createSeamLog(seamLogFile() === undefined ? {} : { file: seamLogFile()! })
       const disposers: Array<() => void> = []
       // Turn counter per session: `turn/start` carries no text, so it never
       // becomes an observation, but it is the only exact turn boundary.
@@ -91,6 +108,14 @@ export function apply(ctx: HostContextLike): void {
 
       /** Folds one event into the log. Shared by the live feed and the replay. */
       const ingest = (sessionId: string, event: HostEventLike): void => {
+        // The host's own summary of the conversation. It is the label a user
+        // recognises in the sidebar, so the flow tab shows it instead of an
+        // opaque id.
+        if (event.type === 'session/title') {
+          const data = event.data as { title?: unknown } | undefined
+          if (typeof data?.title === 'string' && data.title !== '') seams.setTitle(sessionId, data.title)
+          return
+        }
         if (event.type === 'turn/start') {
           turns.set(sessionId, (turns.get(sessionId) ?? 0) + 1)
           return
@@ -148,6 +173,20 @@ export function apply(ctx: HostContextLike): void {
         }
       }
 
+      /** Replays every registered session that the log has nothing for yet. */
+      const ensureAll = (): void => {
+        try {
+          const registry = ctx.sessions ?? ctx.get?.('sessions')
+          for (const session of registry?.list() ?? []) {
+            const id = session?.header?.id
+            if (id === undefined || seams.list(id).length > 0) continue
+            replay(session)
+          }
+        } catch (error) {
+          ctx.logger?.warn(`dsh-glassbox: session replay failed: ${String(error)}`)
+        }
+      }
+
       if (ctx.on !== undefined) {
         disposers.push(
           ctx.on('session/event', (session, event) => {
@@ -163,9 +202,10 @@ export function apply(ctx: HostContextLike): void {
 
       if (ctx.webServer !== undefined) {
         const webServer = ctx.webServer as never
-        disposers.push(
-          registerSeamsRoute({ webServer }, { list: seams.list, ensure }),
-        )
+        const source = { list: seams.list, ensure, ensureAll, summary: seams.summary, title: seams.title }
+        disposers.push(registerSeamsRoute({ webServer }, source))
+        disposers.push(registerSeamSessionsRoute({ webServer }, source))
+        disposers.push(registerInfoRoute({ webServer }, { info: diagnosticsInfo }))
         // Self-update: the marketplace refreshes nightly, so the page asks npm
         // directly and installs into this copy's own profile.
         disposers.push(

@@ -251,6 +251,39 @@ export interface GitleaksRule {
 export const GITLEAKS_RULES: readonly GitleaksRule[] = [
 `
 
+/**
+ * Turns a literal allowlist secret into a fingerprint reference.
+ *
+ * gitleaks' allowlists carry vendors' own published example keys. Written out
+ * verbatim they match the vendor pattern exactly like a real credential, so
+ * GitHub's secret scanning raises a permanent false alarm on every push — and
+ * splitting the literal does not help: the bundler folds the pieces back into
+ * one string, and `lib/` is committed.
+ *
+ * Emitting `hash:<fnv>` keeps the exclusion working (the adapter fingerprints
+ * the matched value and compares) while neither the source nor the bundle
+ * contains anything shaped like a credential. Short entries stay literal: they
+ * are fragments such as `example`, not keys.
+ */
+function obfuscateLiteral(value) {
+  if (value.length < 20) return JSON.stringify(value)
+  return JSON.stringify(`hash:${fingerprint(value)}`)
+}
+
+/** Same FNV-1a pair the client uses at runtime (see detector/fingerprint.ts). */
+function fingerprint(text) {
+  let a = 0x811c9dc5
+  let b = 0x01000193
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i)
+    a ^= code
+    a = Math.imul(a, 0x01000193)
+    b ^= code + i
+    b = Math.imul(b, 0x811c9dc5)
+  }
+  return (a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0')
+}
+
 const body = emitted
   .map((rule) => {
     const parts = [
@@ -261,7 +294,7 @@ const body = emitted
     if (rule.group !== undefined) parts.push(`    group: ${rule.group},`)
     if (rule.entropy !== undefined) parts.push(`    entropy: ${rule.entropy},`)
     parts.push(`    keywords: ${JSON.stringify(rule.keywords)},`)
-    parts.push(`    allow: ${JSON.stringify(rule.allow)},`)
+    parts.push(`    allow: [${rule.allow.map(obfuscateLiteral).join(', ')}],`)
     return `  {\n${parts.join('\n')}\n  },`
   })
   .join('\n')

@@ -460,6 +460,72 @@ export function readInstalledVersion(profile: string = profileName()): string | 
   }
 }
 
+/** The facts the feedback form puts in its diagnostics block. */
+export interface DiagnosticsInfo {
+  version: string
+  profile: string
+  installKind: 'npm' | 'local'
+  platform: string
+  arch: string
+  node: string
+  dshVersion: string | undefined
+}
+
+/**
+ * Reads the DSH version from the runtime this plugin is loaded into.
+ *
+ * The host does not expose its own version to plugins, so this walks up from
+ * the plugin's module URL to the profile's `node_modules/@deepseek-ai/dsh`
+ * manifest. A development link has no such manifest, so the field is absent.
+ */
+export function readDshVersion(moduleUrl: string = import.meta.url): string | undefined {
+  const profile = profileFromModuleUrl(moduleUrl)
+  if (profile === undefined) return undefined
+  let dir: string
+  try {
+    dir = path.dirname(fileURLToPath(moduleUrl))
+  } catch {
+    return undefined
+  }
+  // <profile>/node_modules/dsh-glassbox/lib → <profile>/node_modules
+  const modules = path.dirname(path.dirname(dir))
+  const candidates = [
+    path.join(modules, '@deepseek-ai', 'dsh', 'package.json'),
+    path.join(modules, '@deepseek-ai', 'dsh-web-app', 'package.json'),
+    path.join(modules, '@deepseek-ai', 'dsh-base', 'package.json'),
+  ]
+  // The desktop app runs the host from inside its own bundle, and the profile
+  // only carries the bundles it loads — not `@deepseek-ai/dsh` itself. The app
+  // ships it in `resources/app.asar/dsh/node_modules`; Electron patches
+  // `fs.readFileSync` to read through the archive, so the same call works.
+  const exeDir = path.dirname(process.execPath)
+  for (const root of [path.join(exeDir, 'resources'), path.join(exeDir, '..', 'resources')]) {
+    candidates.push(path.join(root, 'app.asar', 'dsh', 'node_modules', '@deepseek-ai', 'dsh', 'package.json'))
+    candidates.push(path.join(root, 'app.asar.unpacked', 'dsh', 'node_modules', '@deepseek-ai', 'dsh', 'package.json'))
+  }
+  for (const candidate of candidates) {
+    try {
+      const read = JSON.parse(readFileSync(candidate, 'utf8')) as { version?: string }
+      if (typeof read.version === 'string' && read.version !== '') return read.version
+    } catch {
+      // Try the next candidate.
+    }
+  }
+  return undefined
+}
+
+export function diagnosticsInfo(): DiagnosticsInfo {
+  return {
+    version: currentVersion(),
+    profile: profileName(),
+    installKind: installKind(),
+    platform: process.platform,
+    arch: process.arch,
+    node: process.version.replace(/^v/, ''),
+    dshVersion: readDshVersion(),
+  }
+}
+
 /** Test hook: drop the cached check so the next call hits the registry. */
 export function resetUpdateCache(): void {
   cache = undefined

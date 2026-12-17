@@ -35,8 +35,19 @@ export interface SeamObservation {
   readonly fingerprint?: string
 }
 
-/** Route path; the host registers the same literal. */
+/** Route paths; the host registers the same literals. */
+export const INFO_PATH = '/dsh-glassbox/api/info'
 export const SEAMS_PATH = '/dsh-glassbox/api/seams'
+export const SEAMS_SESSIONS_PATH = '/dsh-glassbox/api/seams/sessions'
+
+/** One session that has seam observations. */
+export interface SeamSession {
+  readonly session: string
+  readonly count: number
+  readonly lastAt: number
+  /** The host's summarised title, when it has one. */
+  readonly title?: string
+}
 
 /** How long a fetch result is reused before asking again. */
 const CACHE_MS = 5000
@@ -74,10 +85,73 @@ export function createSeamClient(fetchImpl: typeof fetch | undefined = globalThi
         return []
       }
     },
+    /** Every session with observations, newest first. Never throws. */
+    async sessions(): Promise<readonly SeamSession[]> {
+      if (fetchImpl === undefined) return []
+      try {
+        const response = await fetchImpl(SEAMS_SESSIONS_PATH, {
+          credentials: 'same-origin',
+          headers: { accept: 'application/json' },
+        })
+        if (!response.ok) return []
+        const body: unknown = await response.json()
+        if (body === null || typeof body !== 'object') return []
+        const raw = (body as { sessions?: unknown }).sessions
+        if (!Array.isArray(raw)) return []
+        return raw.filter(isSeamSession)
+      } catch {
+        return []
+      }
+    },
+  }
+}
+
+/** The host facts the feedback form needs. */
+export interface HostInfo {
+  readonly version: string
+  readonly profile: string
+  readonly installKind: 'npm' | 'local'
+  readonly platform: string
+  readonly arch: string
+  readonly node: string
+  readonly dshVersion?: string
+}
+
+/** Reads the host's diagnostics facts; never throws. */
+export async function fetchHostInfo(fetchImpl: typeof fetch | undefined = globalThis.fetch): Promise<HostInfo | null> {
+  if (fetchImpl === undefined) return null
+  try {
+    const response = await fetchImpl(INFO_PATH, { credentials: 'same-origin', headers: { accept: 'application/json' } })
+    if (!response.ok) return null
+    const body = (await response.json()) as Partial<HostInfo>
+    if (typeof body.version !== 'string') return null
+    return {
+      version: body.version,
+      profile: typeof body.profile === 'string' ? body.profile : 'desktop',
+      installKind: body.installKind === 'local' ? 'local' : 'npm',
+      platform: typeof body.platform === 'string' ? body.platform : 'unknown',
+      arch: typeof body.arch === 'string' ? body.arch : 'unknown',
+      node: typeof body.node === 'string' ? body.node : 'unknown',
+      ...(typeof body.dshVersion === 'string' ? { dshVersion: body.dshVersion } : {}),
+    }
+  } catch {
+    return null
   }
 }
 
 export type SeamClient = ReturnType<typeof createSeamClient>
+
+/** Whether a parsed item is a session summary. */
+function isSeamSession(value: unknown): value is SeamSession {
+  if (value === null || typeof value !== 'object') return false
+  const candidate = value as Partial<SeamSession>
+  return (
+    typeof candidate.session === 'string' &&
+    typeof candidate.count === 'number' &&
+    typeof candidate.lastAt === 'number' &&
+    (candidate.title === undefined || typeof candidate.title === 'string')
+  )
+}
 
 /** Whether one parsed item has the shape the view renders. */
 function isObservation(value: unknown): value is SeamObservation {

@@ -39,10 +39,14 @@ it('stores style, numbering, high-entropy and record mode choices', () => {
   fireEvent.click(screen.getByLabelText('settings.numberPlaceholders'))
   expect(store.get().numberPlaceholders).toBe(false)
 
-  fireEvent.change(screen.getByLabelText('settings.highEntropy'), { target: { value: 'check' } })
+  // The dropdown is drawn by the plugin (a native select's popup cannot be
+  // styled), so the test opens it and clicks the option.
+  fireEvent.click(screen.getByLabelText('settings.highEntropy'))
+  fireEvent.click(screen.getByRole('option', { name: 'settings.highEntropyCheck' }))
   expect(store.get().highEntropy).toBe('check')
 
-  fireEvent.change(screen.getByLabelText('settings.records'), { target: { value: 'session' } })
+  fireEvent.click(screen.getByLabelText('settings.records'))
+  fireEvent.click(screen.getByRole('option', { name: 'settings.recordsSession' }))
   expect(store.get().records).toBe('session')
 })
 

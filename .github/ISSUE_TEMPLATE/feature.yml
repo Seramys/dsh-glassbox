@@ -1,0 +1,25 @@
+name: 功能建议
+description: 希望玻璃盒增加的能力或改进
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢建议。说清楚「想解决什么问题」比「想要什么按钮」更有帮助。
+  - type: textarea
+    id: details
+    attributes:
+      label: 建议内容
+      description: 想解决什么问题？你期待它怎么工作？
+      placeholder: |
+        现在的问题：
+        期望的行为：
+        可能的做法：
+    validations:
+      required: true
+  - type: checkboxes
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已确认描述里没有 token、密钥或私有地址
+          required: true

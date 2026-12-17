@@ -24,10 +24,13 @@
  *
  * ## Retention
  *
- * Summaries live in memory only, capped per session, and hold no text. A host
- * restart forgets them; the client's privacy view merges what is still there.
+ * Summaries are capped per session and hold no text. When the host passes a
+ * file path they are persisted there, so the data-flow view survives a restart;
+ * without one the log is memory-only.
  */
 
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname } from 'node:path'
 import { textFingerprint } from '../client/detector/fingerprint.ts'
 import { scanDraft } from '../client/detector/engine.ts'
 import type { Category, DetectOptions } from '../client/detector/types.ts'
@@ -220,25 +223,127 @@ export function observeEvent(
   }
 }
 
-/** Bounded, in-memory seam log keyed by an opaque session id. */
-export function createSeamLog() {
-  const bySession = new Map<string, SeamObservation[]>()
+/** The JSON file shape: one observation list per session id, plus titles. */
+type PersistedSeams = Record<string, SeamObservation[]>
+
+/** The persisted file also carries the session titles the host observed. */
+interface PersistedFile {
+  observations?: PersistedSeams
+  titles?: Record<string, string>
+}
+
+/** Reads a persisted log, keeping only entries that look like observations. */
+function loadPersisted(file: string): { observations: Map<string, SeamObservation[]>; titles: Map<string, string> } {
+  const out = new Map<string, SeamObservation[]>()
+  const titles = new Map<string, string>()
+  try {
+    const parsed = JSON.parse(readFileSync(file, 'utf8')) as unknown
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return { observations: out, titles }
+    const file_ = parsed as PersistedFile & Record<string, unknown>
+    // v1 wrote the map directly; v2 wraps it with titles.
+    const body = file_.observations !== undefined ? file_.observations : (parsed as PersistedSeams)
+    for (const [sessionId, title] of Object.entries(file_.titles ?? {})) {
+      if (typeof title === 'string' && title !== '') titles.set(sessionId, title)
+    }
+    for (const [sessionId, raw] of Object.entries(body as Record<string, unknown>)) {
+      if (!Array.isArray(raw)) continue
+      const list = raw.filter(
+        (item): item is SeamObservation =>
+          item !== null &&
+          typeof item === 'object' &&
+          typeof (item as SeamObservation).at === 'number' &&
+          typeof (item as SeamObservation).seam === 'string' &&
+          typeof (item as SeamObservation).total === 'number' &&
+          (item as SeamObservation).counts !== null &&
+          typeof (item as SeamObservation).counts === 'object',
+      )
+      if (list.length > 0) out.set(sessionId, list.slice(-SEAMS_MAX))
+    }
+  } catch {
+    // Missing or corrupt file: start empty.
+  }
+  return { observations: out, titles }
+}
+
+/**
+ * Bounded seam log keyed by an opaque session id.
+ *
+ * Observations hold counts, category names and a one-way fingerprint hash —
+ * never text — so persisting them to disk is safe and lets the data flow
+ * survive a host restart. Without `file` the log is memory-only (tests).
+ */
+export function createSeamLog(options: { file?: string } = {}) {
+  const file = options.file
+  const loaded = file === undefined
+    ? { observations: new Map<string, SeamObservation[]>(), titles: new Map<string, string>() }
+    : loadPersisted(file)
+  const bySession = loaded.observations
+  const titles = loaded.titles
+  let saveTimer: ReturnType<typeof setTimeout> | undefined
+
+  const save = (): void => {
+    if (file === undefined) return
+    try {
+      const observations: PersistedSeams = {}
+      for (const [sessionId, list] of bySession) observations[sessionId] = list
+      const persisted: PersistedFile = { observations, titles: Object.fromEntries(titles) }
+      mkdirSync(dirname(file), { recursive: true })
+      writeFileSync(file, JSON.stringify(persisted))
+    } catch {
+      // A failed save must never break live observation.
+    }
+  }
+  const scheduleSave = (): void => {
+    if (file === undefined) return
+    if (saveTimer !== undefined) clearTimeout(saveTimer)
+    saveTimer = setTimeout(() => {
+      saveTimer = undefined
+      save()
+    }, 250)
+    saveTimer.unref?.()
+  }
+
   return {
     record(sessionId: string, observation: SeamObservation): void {
       const list = bySession.get(sessionId) ?? []
       list.push(observation)
       if (list.length > SEAMS_MAX) list.splice(0, list.length - SEAMS_MAX)
       bySession.set(sessionId, list)
+      scheduleSave()
     },
     list(sessionId: string): readonly SeamObservation[] {
       return bySession.get(sessionId) ?? []
     },
     clear(sessionId: string): void {
       bySession.delete(sessionId)
+      scheduleSave()
     },
     /** Every session the log knows about, for the RPC's meta route. */
     sessions(): string[] {
       return [...bySession.keys()]
+    },
+    /** Remembers the host's summarised title for a session. */
+    setTitle(sessionId: string, title: string): void {
+      if (title === '' || titles.get(sessionId) === title) return
+      titles.set(sessionId, title)
+      scheduleSave()
+    },
+    title(sessionId: string): string | undefined {
+      return titles.get(sessionId)
+    },
+    /** Session ids with their observation count, newest timestamp and title. */
+    summary(): Array<{ session: string; count: number; lastAt: number; title?: string }> {
+      return [...bySession.entries()]
+        .map(([session, list]) => {
+          const title = titles.get(session)
+          return {
+            session,
+            count: list.length,
+            lastAt: list.reduce((max, item) => (item.at > max ? item.at : max), 0),
+            ...(title !== undefined ? { title } : {}),
+          }
+        })
+        .sort((a, b) => b.lastAt - a.lastAt)
     },
   }
 }

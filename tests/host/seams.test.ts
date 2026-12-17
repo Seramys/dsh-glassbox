@@ -122,3 +122,46 @@ it('serves only GET with a session id', () => {
     handleSeams({ method: 'GET', url: '/dsh-glassbox/api/seams?session=s1', headers: { host: 'evil.example.com' } }, source).status,
   ).toBe(403)
 })
+
+it('persists observations to disk and restores them for a new log instance', async () => {
+  const { mkdtempSync, rmSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const dir = mkdtempSync(join(tmpdir(), 'dshgb-seams-'))
+  const file = join(dir, 'seams.json')
+  try {
+    const log = createSeamLog({ file })
+    log.record('s1', { at: 100, seam: 'tool', kind: 'tool-result', counts: { phone: 1 }, total: 1 })
+    log.record('s2', { at: 200, seam: 'llm', kind: 'assistant', counts: { email: 2 }, total: 2 })
+    await new Promise((resolve) => setTimeout(resolve, 400))
+
+    const restored = createSeamLog({ file })
+    expect(restored.list('s1')).toHaveLength(1)
+    expect(restored.list('s2')[0]!.total).toBe(2)
+    expect(restored.summary()).toEqual([
+      { session: 's2', count: 1, lastAt: 200 },
+      { session: 's1', count: 1, lastAt: 100 },
+    ])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+it('serves the session summary over the fence-guarded route', async () => {
+  const { handleSeamSessions, SEAMS_SESSIONS_PATH } = await import('../../src/host/routes.ts')
+  const log = createSeamLog()
+  log.record('a', { at: 5, seam: 'user', kind: 'user', counts: {}, total: 0 })
+  const source = { list: log.list, summary: log.summary, ensureAll: () => {} }
+  const ok = handleSeamSessions(
+    { method: 'GET', url: SEAMS_SESSIONS_PATH, headers: { host: '127.0.0.1' } },
+    source,
+  )
+  expect(ok.status).toBe(200)
+  expect((ok.body as { sessions: unknown[] }).sessions).toEqual([{ session: 'a', count: 1, lastAt: 5 }])
+  expect(
+    handleSeamSessions({ method: 'GET', url: SEAMS_SESSIONS_PATH, headers: { host: 'evil.example' } }, source).status,
+  ).toBe(403)
+  expect(
+    handleSeamSessions({ method: 'POST', url: SEAMS_SESSIONS_PATH, headers: { host: '127.0.0.1' } }, source).status,
+  ).toBe(405)
+})

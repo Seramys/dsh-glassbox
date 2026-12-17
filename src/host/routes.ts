@@ -39,6 +39,12 @@ export interface RouteResponse {
 /** The seam source the handler reads from. */
 export interface SeamSource {
   list(sessionId: string): readonly { at: number; seam: string; counts: Record<string, number>; total: number }[]
+  /** Every session with at least one observation, newest first. */
+  summary?(): ReadonlyArray<{ session: string; count: number; lastAt: number; title?: string }>
+  /** The host's summarised title for a session, when it has one. */
+  title?(sessionId: string): string | undefined
+  /** Replays every registered session that has no observations yet. */
+  ensureAll?(): void
   /**
    * Optional lazy fill: called before `list` when the log has nothing for this
    * session. The session registry is empty while the plugin loads, so a replay
@@ -50,9 +56,11 @@ export interface SeamSource {
 
 /** Route paths; kept exported so the client and tests share one literal. */
 export const SEAMS_PATH = '/dsh-glassbox/api/seams'
+export const SEAMS_SESSIONS_PATH = '/dsh-glassbox/api/seams/sessions'
 export const UPDATE_PATH = '/dsh-glassbox/api/update'
 export const UPDATE_PROGRESS_PATH = '/dsh-glassbox/api/update/progress'
 export const UPDATE_APPLY_PATH = '/dsh-glassbox/api/update/apply'
+export const INFO_PATH = '/dsh-glassbox/api/info'
 
 /** Loopback hostnames a browser can legitimately use. */
 const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]', '::1'])
@@ -127,6 +135,45 @@ export function handleSeams(request: RouteRequest, source: SeamSource): { status
 }
 
 /**
+ * Every session that has observations, newest first.
+ *
+ * The data-flow page needs this to show history after a restart without the
+ * user first opening that chat: replayed sessions are included because
+ * `ensureAll` fills the log from the session registry before listing.
+ */
+export function handleSeamSessions(request: RouteRequest, source: SeamSource): { status: number; body: unknown } {
+  if ((request.method ?? 'GET').toUpperCase() !== 'GET') {
+    return { status: 405, body: { error: 'method_not_allowed' } }
+  }
+  if (!hostAllowed(request) || !originAllowed(request)) {
+    return { status: 403, body: { error: 'forbidden' } }
+  }
+  source.ensureAll?.()
+  const sessions = source.summary?.() ?? []
+  return { status: 200, body: { sessions } }
+}
+
+/**
+ * Facts the feedback form needs for its diagnostics block.
+ *
+ * Only what is safe to paste into a public issue: the plugin version, the
+ * profile name, and the runtime's OS/Node. No paths, no settings, no content.
+ */
+export interface InfoApi {
+  info(): unknown
+}
+
+export function handleInfo(request: RouteRequest, api: InfoApi): { status: number; body: unknown } {
+  if ((request.method ?? 'GET').toUpperCase() !== 'GET') {
+    return { status: 405, body: { error: 'method_not_allowed' } }
+  }
+  if (!hostAllowed(request) || !originAllowed(request)) {
+    return { status: 403, body: { error: 'forbidden' } }
+  }
+  return { status: 200, body: api.info() }
+}
+
+/**
  * The update endpoints, as one pure request→response function.
  *
  * Reads (`update`, `update/progress`) answer JSON to a GET; the mutation
@@ -197,6 +244,46 @@ export function registerSeamsRoute(
     json(res, status, body)
   }
   return host.webServer.register({ kind: 'exact', path: SEAMS_PATH, handler })
+}
+
+/** Registers the diagnostics info route. */
+export function registerInfoRoute(
+  host: {
+    webServer: {
+      register(options: {
+        kind: 'exact'
+        path: string
+        handler: (req: RouteRequest, res: RouteResponse) => void | Promise<void>
+      }): () => void
+    }
+  },
+  api: InfoApi,
+): () => void {
+  const handler = (req: RouteRequest, res: RouteResponse): void => {
+    const { status, body } = handleInfo(req, api)
+    json(res, status, body)
+  }
+  return host.webServer.register({ kind: 'exact', path: INFO_PATH, handler })
+}
+
+/** Registers the session-summary route beside the seams read route. */
+export function registerSeamSessionsRoute(
+  host: {
+    webServer: {
+      register(options: {
+        kind: 'exact'
+        path: string
+        handler: (req: RouteRequest, res: RouteResponse) => void | Promise<void>
+      }): () => void
+    }
+  },
+  source: SeamSource,
+): () => void {
+  const handler = (req: RouteRequest, res: RouteResponse): void => {
+    const { status, body } = handleSeamSessions(req, source)
+    json(res, status, body)
+  }
+  return host.webServer.register({ kind: 'exact', path: SEAMS_SESSIONS_PATH, handler })
 }
 
 /** Registers the three update routes; returns one disposer for all of them. */

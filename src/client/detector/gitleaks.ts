@@ -15,6 +15,7 @@
  * gitleaks' intent.
  */
 import { GITLEAKS_RULES, type GitleaksRule } from './rules.gitleaks.ts'
+import { textFingerprint } from './fingerprint.ts'
 import type { Rule } from './types.ts'
 
 /** Shannon entropy in bits per character (same measure the engine uses). */
@@ -91,21 +92,36 @@ const HEX_DIGEST = /^[0-9a-f]{32}$|^[0-9a-f]{40}$|^[0-9a-f]{56}$|^[0-9a-f]{64}$/
 /** Generic heuristics that lean on a key-like word alone are medium, not high. */
 const GENERIC_RULES = new Set(['gl.generic-api-key'])
 
-const allowCache = new Map<string, RegExp[]>()
+const allowCache = new Map<string, { regexes: RegExp[]; hashes: string[] }>()
 
-function allowsOf(rule: GitleaksRule): RegExp[] {
+/**
+ * Splits an allowlist into regexes and `hash:` fingerprints.
+ *
+ * The generated table stores literal example keys as `hash:<fnv>` so neither
+ * the source nor the bundle contains a credential-shaped string (GitHub's
+ * secret scanning flags those on every push, and the bundler would fold any
+ * split literal back together). Comparing a fingerprint keeps the exclusion
+ * exact without keeping the key.
+ */
+function allowsOf(rule: GitleaksRule): { regexes: RegExp[]; hashes: string[] } {
   const cached = allowCache.get(rule.id)
   if (cached !== undefined) return cached
-  const list: RegExp[] = []
+  const regexes: RegExp[] = []
+  const hashes: string[] = []
   for (const source of rule.allow) {
+    if (source.startsWith('hash:')) {
+      hashes.push(source.slice(5))
+      continue
+    }
     try {
-      list.push(new RegExp(source))
+      regexes.push(new RegExp(source))
     } catch {
       // A malformed allowlist entry only loses one exclusion; the rule stays.
     }
   }
-  allowCache.set(rule.id, list)
-  return list
+  const entry = { regexes, hashes }
+  allowCache.set(rule.id, entry)
+  return entry
 }
 
 /**
@@ -136,7 +152,9 @@ export const GITLEAKS_AS_RULES: Rule[] = GITLEAKS_RULES.map((rule) => {
     exclude: (value: string): boolean => {
       if (HEX_DIGEST.test(value)) return true
       if (rule.entropy !== undefined && entropy(value) < rule.entropy) return true
-      return allowsOf(rule).some((regex) => regex.test(value))
+      const allow = allowsOf(rule)
+      if (allow.hashes.length > 0 && allow.hashes.includes(textFingerprint(value))) return true
+      return allow.regexes.some((regex) => regex.test(value))
     },
   }
   const group = groupOf(rule)

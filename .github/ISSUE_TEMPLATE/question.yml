@@ -1,0 +1,19 @@
+name: 问题咨询
+description: 使用方式、配置或行为上的疑问
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        问之前可以先看一眼 README 的「更新」与「DSHG 页面」两节。
+  - type: textarea
+    id: details
+    attributes:
+      label: 你的问题
+      description: 想了解什么？已经试过哪些做法？
+      placeholder: |
+        我的问题：
+        已经试过：
+        期望的结果：
+    validations:
+      required: true

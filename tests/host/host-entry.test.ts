@@ -51,7 +51,9 @@ it('subscribes to session/event and registers the seams and update routes', () =
   expect(ctx.on).toHaveBeenCalledWith('session/event', expect.any(Function))
   expect(listeners).toHaveLength(1)
   expect(routes.map((route) => route.path).sort()).toEqual([
+    '/dsh-glassbox/api/info',
     '/dsh-glassbox/api/seams',
+    '/dsh-glassbox/api/seams/sessions',
     '/dsh-glassbox/api/update',
     '/dsh-glassbox/api/update/apply',
     '/dsh-glassbox/api/update/progress',
@@ -154,7 +156,7 @@ it('restarts cleanly: one effect, dispose then apply again', () => {
   // The whole host half is one effect: one dispose covers every registration.
   expect(ctx.effect).toHaveBeenCalledTimes(1)
   expect(disposers).toHaveLength(1)
-  expect(routes).toHaveLength(4)
+  expect(routes).toHaveLength(6)
   expect(listeners).toHaveLength(1)
 
   // Cordis restarts a fiber by disposing its effects and re-running apply.
@@ -163,7 +165,7 @@ it('restarts cleanly: one effect, dispose then apply again', () => {
   expect(listeners).toHaveLength(0)
 
   apply(ctx as never)
-  expect(routes).toHaveLength(4)
+  expect(routes).toHaveLength(6)
   expect(listeners).toHaveLength(1)
 })
 
