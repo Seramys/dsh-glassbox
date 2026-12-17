@@ -83,7 +83,7 @@ dsh plugin --profile <profile> add dsh-glassbox
 From a local tarball:
 
 ```bash
-dsh plugin --profile <profile> add ./dsh-glassbox-0.3.10.tgz
+dsh plugin --profile <profile> add ./dsh-glassbox-0.3.13.tgz
 ```
 
 Fully restart DSH afterwards (on desktop, quit from the tray) so the client bundle loads. The entry is **DSHG** in the left sidebar, beside DSHQ and DSHC; the settings dialog no longer carries a Glassbox section.

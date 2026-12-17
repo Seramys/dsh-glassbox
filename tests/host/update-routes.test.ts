@@ -97,3 +97,54 @@ describe('profile resolution', () => {
     expect(profileFromModuleUrl('file:///D:/DeepSeekHarness/dsh-glassbox/lib/index.js')).toBeUndefined()
   })
 })
+
+describe('desktop shell origin', () => {
+  const SHELL = { host: '127.0.0.1:54840', origin: 'dsh-app://app' }
+
+  it('accepts the shell page on every read route', async () => {
+    const impl = api()
+    expect((await handleUpdate({ method: 'GET', url: UPDATE_PATH, headers: SHELL }, impl)).status).toBe(200)
+    expect((await handleUpdate({ method: 'GET', url: UPDATE_PROGRESS_PATH, headers: SHELL }, impl)).status).toBe(200)
+  })
+
+  it('accepts the shell page on the write route', async () => {
+    const impl = api()
+    expect((await handleUpdate({ method: 'POST', url: UPDATE_APPLY_PATH, headers: SHELL }, impl)).status).toBe(202)
+  })
+
+  it('still refuses a foreign origin that merely mimics the scheme name', async () => {
+    const impl = api()
+    const hostile = { host: '127.0.0.1:54840', origin: 'https://dsh-app.example.com' }
+    expect((await handleUpdate({ method: 'GET', url: UPDATE_PATH, headers: hostile }, impl)).status).toBe(403)
+  })
+
+  it('refuses a rebound page: its Origin is its own domain, not the shell', async () => {
+    const impl = api()
+    // A DNS-rebinding attack arrives with the attacker's Host and Origin. The
+    // browser sets Origin itself, so it cannot claim `dsh-app://`.
+    const rebound = { host: 'evil.example', origin: 'https://evil.example' }
+    expect((await handleUpdate({ method: 'GET', url: UPDATE_PATH, headers: rebound }, impl)).status).toBe(403)
+    // No Origin at all, and a non-loopback Host: refused too.
+    expect((await handleUpdate({ method: 'GET', url: UPDATE_PATH, headers: { host: 'evil.example' } }, impl)).status).toBe(403)
+  })
+})
+
+describe('shell-forwarded requests', () => {
+  it('still refuses a request that names a foreign Host', async () => {
+    const impl = api()
+    expect((await handleUpdate({ method: 'GET', url: UPDATE_PATH, headers: { host: 'evil.example' } }, impl)).status).toBe(403)
+  })
+
+  it('accepts no Origin with a loopback Host (the proxy shape)', async () => {
+    const impl = api()
+    const forwarded = { host: '127.0.0.1:50079' }
+    expect((await handleUpdate({ method: 'GET', url: UPDATE_PATH, headers: forwarded }, impl)).status).toBe(200)
+  })
+
+  it('still refuses a cross-site Origin', async () => {
+    const impl = api()
+    expect(
+      (await handleUpdate({ method: 'GET', url: UPDATE_PATH, headers: { origin: 'https://evil.example' } }, impl)).status,
+    ).toBe(403)
+  })
+})

@@ -65,6 +65,18 @@ export const INFO_PATH = '/dsh-glassbox/api/info'
 /** Loopback hostnames a browser can legitimately use. */
 const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]', '::1'])
 
+/**
+ * Schemes the desktop app serves its own UI from.
+ *
+ * The Electron shell loads the app over a custom protocol (`dsh-app://app`)
+ * rather than over http on loopback, so its requests carry no loopback `Host`
+ * and would fail a pure loopback fence — which is exactly what happened: every
+ * call returned 403 in the desktop app and the flow view stayed empty while the
+ * same build worked in the browser. A custom scheme can only be registered by
+ * the shell process itself, so accepting it is as narrow as accepting loopback.
+ */
+const SHELL_SCHEMES = new Set(['dsh-app:'])
+
 /** Hostname part of an authority, lowercased. */
 function hostnameOf(authority: string): string {
   if (authority.startsWith('[')) {
@@ -80,18 +92,66 @@ function headerOf(request: RouteRequest, name: string): string | undefined {
   return Array.isArray(raw) ? raw[0] : raw
 }
 
-/** Whether the Host header names this machine. */
+/** Whether the Origin names the desktop shell's own protocol. */
+export function originIsShell(request: RouteRequest): boolean {
+  const origin = headerOf(request, 'origin')
+  if (origin === undefined) return false
+  try {
+    return SHELL_SCHEMES.has(new URL(origin).protocol)
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Whether the request was forwarded by the desktop shell.
+ *
+ * The shell serves its page from `dsh-app://app` and proxies every other path
+ * to the host listener. Before forwarding it deletes `origin`, `cookie` and
+ * `sec-fetch-site`; Node's `fetch` then sets `Host` from the target URL (the
+ * loopback listener) and attaches its own session cookie. A request with **no
+ * Origin and a loopback Host** is therefore the shell's proxy: a browser always
+ * sends Origin for a cross-origin call, and the shell is the only caller that
+ * reaches the listener from inside the app without one.
+ *
+ * A rebound or cross-site page still arrives with its own Origin (or a foreign
+ * Host), which the checks in {@link hostAllowed} reject.
+ */
+export function forwardedByShell(request: RouteRequest): boolean {
+  const origin = headerOf(request, 'origin')
+  if (origin !== undefined && origin !== '') return false
+  const host = headerOf(request, 'host')
+  if (host === undefined || host === '') return false
+  return LOOPBACK.has(hostnameOf(host))
+}
+
+/**
+ * Whether the request comes from somewhere this machine trusts.
+ *
+ * Three shapes are legitimate: a page served over loopback (the browser
+ * build), the shell's own `dsh-app://` origin, and a request the shell already
+ * forwarded (no Origin, no Host). Anything else — a rebound page carrying the
+ * attacker's domain, or a cross-site origin — is refused.
+ */
 export function hostAllowed(request: RouteRequest): boolean {
+  if (originIsShell(request)) return true
+  if (forwardedByShell(request)) return true
   const host = headerOf(request, 'host')
   if (host === undefined) return false
   return LOOPBACK.has(hostnameOf(host))
 }
 
-/** Whether a present Origin matches Host; an absent Origin passes. */
+/**
+ * Whether a present Origin matches Host; an absent Origin passes.
+ *
+ * The shell's origin matches by scheme rather than by host: `dsh-app://app`
+ * has no loopback authority to compare against.
+ */
 export function originAllowed(request: RouteRequest): boolean {
   const origin = headerOf(request, 'origin')
   if (origin === undefined) return true
   if (origin === 'null') return false
+  if (originIsShell(request)) return true
   const host = headerOf(request, 'host')
   if (host === undefined) return false
   try {
@@ -233,6 +293,15 @@ export function registerSeamsRoute(
       register(options: {
         kind: 'exact'
         path: string
+        /**
+         * The host's own access policy. `anonymous` is required here: the
+         * desktop shell serves its page from `dsh-app://app`, and a request
+         * from it carries no authenticated Peer, so the default `required`
+         * policy refuses every call with 403 before this plugin's own fence
+         * ever runs. The fence below still enforces loopback or the shell
+         * scheme, so "anonymous" means "no host credential", not "no check".
+         */
+        auth: 'anonymous'
         handler: (req: RouteRequest, res: RouteResponse) => void | Promise<void>
       }): () => void
     }
@@ -243,7 +312,7 @@ export function registerSeamsRoute(
     const { status, body } = handleSeams(req, source)
     json(res, status, body)
   }
-  return host.webServer.register({ kind: 'exact', path: SEAMS_PATH, handler })
+  return host.webServer.register({ kind: 'exact', path: SEAMS_PATH, auth: 'anonymous', handler })
 }
 
 /** Registers the diagnostics info route. */
@@ -253,6 +322,7 @@ export function registerInfoRoute(
       register(options: {
         kind: 'exact'
         path: string
+        auth: 'anonymous'
         handler: (req: RouteRequest, res: RouteResponse) => void | Promise<void>
       }): () => void
     }
@@ -263,7 +333,7 @@ export function registerInfoRoute(
     const { status, body } = handleInfo(req, api)
     json(res, status, body)
   }
-  return host.webServer.register({ kind: 'exact', path: INFO_PATH, handler })
+  return host.webServer.register({ kind: 'exact', path: INFO_PATH, auth: 'anonymous', handler })
 }
 
 /** Registers the session-summary route beside the seams read route. */
@@ -273,6 +343,7 @@ export function registerSeamSessionsRoute(
       register(options: {
         kind: 'exact'
         path: string
+        auth: 'anonymous'
         handler: (req: RouteRequest, res: RouteResponse) => void | Promise<void>
       }): () => void
     }
@@ -283,7 +354,7 @@ export function registerSeamSessionsRoute(
     const { status, body } = handleSeamSessions(req, source)
     json(res, status, body)
   }
-  return host.webServer.register({ kind: 'exact', path: SEAMS_SESSIONS_PATH, handler })
+  return host.webServer.register({ kind: 'exact', path: SEAMS_SESSIONS_PATH, auth: 'anonymous', handler })
 }
 
 /** Registers the three update routes; returns one disposer for all of them. */
@@ -293,6 +364,7 @@ export function registerUpdateRoutes(
       register(options: {
         kind: 'exact'
         path: string
+        auth: 'anonymous'
         handler: (req: RouteRequest, res: RouteResponse) => void | Promise<void>
       }): () => void
     }
@@ -308,9 +380,9 @@ export function registerUpdateRoutes(
     }
   }
   const disposers = [
-    host.webServer.register({ kind: 'exact', path: UPDATE_PATH, handler: make(UPDATE_PATH) }),
-    host.webServer.register({ kind: 'exact', path: UPDATE_PROGRESS_PATH, handler: make(UPDATE_PROGRESS_PATH) }),
-    host.webServer.register({ kind: 'exact', path: UPDATE_APPLY_PATH, handler: make(UPDATE_APPLY_PATH) }),
+    host.webServer.register({ kind: 'exact', path: UPDATE_PATH, auth: 'anonymous', handler: make(UPDATE_PATH) }),
+    host.webServer.register({ kind: 'exact', path: UPDATE_PROGRESS_PATH, auth: 'anonymous', handler: make(UPDATE_PROGRESS_PATH) }),
+    host.webServer.register({ kind: 'exact', path: UPDATE_APPLY_PATH, auth: 'anonymous', handler: make(UPDATE_APPLY_PATH) }),
   ]
   return () => {
     for (const dispose of disposers) dispose()

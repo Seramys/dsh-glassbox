@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.3.13 — 2026-12-17
+
+### 修复
+
+- **桌面端数据流与记录页永远为空**：桌面应用从 `dsh-app://app` 提供页面，所有
+  `/dsh-glassbox/api/*` 请求由 Electron 主进程的 `forwardWebRequest` 转发到宿主。
+  转发前它会删掉 `host`、`origin`、`cookie`、`sec-fetch-site` 四个头，再补上自己的
+  会话 cookie —— 于是到达宿主路由的请求既没有 Origin 也没有可比的 Host，被本插件的
+  同源围栏判成跨站请求，一律 403。表现为：数据流页始终为空，必须先点开另一个会话
+  再切回来才有内容；重启后再次为空。
+
+  围栏现在把「无 Origin + loopback Host」认作 shell 的转发形态（浏览器发起跨站请求
+  一定会带 Origin，DNS 重绑定页也带自己的 Host），其余情况仍然拒绝。同时给全部插件
+  路由声明了 `auth: 'anonymous'`：宿主对未声明的路由默认要求存活 Peer，桌面端页面
+  没有该凭据，会在围栏之前就被 403 拒掉。
+
+  实测：桌面端 `/dsh-glassbox/api/seams/sessions` 现在返回 200，带回 36 条观测与
+  会话标题「你好」；`/dsh-glassbox/api/info` 返回 200。
+
 ## 0.3.10 — 2026-12-17
 
 ### 修复

@@ -15,7 +15,7 @@ interface FakeEvent {
 function fakeContext() {
   const disposers: Array<() => void> = []
   const listeners: Array<(session: FakeSession, event: FakeEvent) => void> = []
-  const routes: Array<{ kind: string; path: string; handler: (req: never, res: never) => void }> = []
+  const routes: Array<{ kind: string; path: string; auth?: string; handler: (req: never, res: never) => void }> = []
   const ctx = {
     effect: vi.fn((fn: () => (() => void) | void) => {
       const dispose = fn()
@@ -59,6 +59,9 @@ it('subscribes to session/event and registers the seams and update routes', () =
     '/dsh-glassbox/api/update/progress',
   ])
   for (const route of routes) expect(route.kind).toBe('exact')
+  // Without `auth: 'anonymous'` the desktop shell's requests are refused with
+  // 403 by the host before this plugin's own fence runs.
+  for (const route of routes) expect(route.auth).toBe('anonymous')
 })
 
 it('unload disposes every registration', () => {

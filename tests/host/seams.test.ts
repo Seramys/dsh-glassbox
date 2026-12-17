@@ -86,7 +86,13 @@ it('fences the route on Host and Origin', () => {
   expect(hostAllowed({ headers: { host: '127.0.0.1:3000' } })).toBe(true)
   expect(hostAllowed({ headers: { host: 'localhost:3000' } })).toBe(true)
   expect(hostAllowed({ headers: { host: 'evil.example.com' } })).toBe(false)
+  // No Origin plus a loopback Host is the shape the desktop shell's proxy
+  // produces: it deletes `origin`, and Node's fetch supplies the Host.
+  expect(hostAllowed({ headers: { host: '127.0.0.1:50079' } })).toBe(true)
+  // Neither header is not a shape any caller produces, and it stays refused.
   expect(hostAllowed({ headers: {} })).toBe(false)
+  // A cross-site Origin is still refused, with or without a Host.
+  expect(hostAllowed({ headers: { origin: 'https://evil.example' } })).toBe(false)
 
   expect(originAllowed({ headers: { host: '127.0.0.1:3000' } })).toBe(true)
   expect(
